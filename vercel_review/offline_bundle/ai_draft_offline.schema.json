@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://urbancool-landcover-review.vercel.app/schemas/ai-draft-offline-v1.json",
+  "title": "UrbanCool AI offline draft batch",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "drafts"],
+  "properties": {
+    "schema_version": {"const": "urbancool-ai-drafts-offline-v1"},
+    "drafts": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/draft"}
+    }
+  },
+  "$defs": {
+    "label": {
+      "enum": ["WATER", "TREES", "GRASS", "FLOODED_VEGETATION", "CROPS", "SHRUB_SCRUB", "BUILT", "BARE", "SNOW_ICE"]
+    },
+    "draft": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sample_id", "proposed_primary_label", "secondary_labels", "confidence", "mixed_cover", "needs_review", "notes", "scene_ids", "proposal_source"],
+      "properties": {
+        "sample_id": {"type": "string", "pattern": "^LC-[0-9]+_[0-9]+$"},
+        "proposed_primary_label": {"oneOf": [{"$ref": "#/$defs/label"}, {"type": "null"}]},
+        "secondary_labels": {"type": "array", "items": {"$ref": "#/$defs/label"}, "uniqueItems": true},
+        "confidence": {"oneOf": [{"enum": ["LOW", "MEDIUM", "HIGH"]}, {"type": "null"}]},
+        "mixed_cover": {"type": "boolean"},
+        "needs_review": {"type": "boolean"},
+        "notes": {"type": "string", "maxLength": 5000},
+        "scene_ids": {"type": "array", "items": {"type": "string", "minLength": 1}, "minItems": 1, "uniqueItems": true},
+        "proposal_source": {"type": "string", "minLength": 1, "maxLength": 200}
+      }
+    }
+  }
+}

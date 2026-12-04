@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "urbancool-ai"
+version = "0.1.0"
+description = "Reproducible urban surface heat analysis for post-merger Ho Chi Minh City"
+requires-python = ">=3.11"
+dependencies = [
+  "numpy==2.3.5",
+  "pandas==2.2.3",
+  "scikit-learn==1.8.0",
+  "xgboost==3.1.3",
+  "matplotlib==3.10.8",
+  "joblib>=1.4,<2",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<10"]
+earth-engine = ["earthengine-api>=1.5,<2"]
+geo = ["geopandas>=1,<2", "pyarrow>=18,<24", "rasterio>=1.4,<2"]
+modeling = ["lightgbm==4.7.0", "catboost==1.2.10", "pyarrow==23.0.1", "scipy==1.18.1", "psutil==7.2.2"]
+dashboard = ["streamlit>=1.40,<2", "plotly>=5,<7", "pydeck>=0.9,<1"]
+
+[project.scripts]
+urbancool = "scripts.urbancool:main"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["src*", "scripts*"]

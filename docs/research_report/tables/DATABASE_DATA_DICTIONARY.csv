@@ -1,0 +1,6 @@
+entity,key,role
+grid_cell,cell_id,analysis geometry and metadata
+monthly_observation,"cell_id,year,month,dataset_version_id",observed qa_5 only
+source_scene,source_scene_id,source lineage
+model_output,"cell_id,year,month,model_version,output_role",estimated/forecast research only
+hotspot_output,"cell_id,period_id,protocol_version,product_role",observed/model-assisted separated

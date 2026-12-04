@@ -1,0 +1,27 @@
+{
+  "schema_version": "phase14-training-plan-1",
+  "execute_training": false,
+  "random_seed": 20261122,
+  "model_a": {
+    "target": "same-month QC-passed observed LST",
+    "candidates": ["historical_climatology", "ridge", "random_forest", "hist_gradient_boosting", "xgboost"],
+    "metrics": ["MAE", "RMSE", "R2", "mean_bias"],
+    "slices": ["year", "month", "region", "temperature_band", "missing_data_status"]
+  },
+  "model_b": {
+    "target": "QC-passed observed LST at t+1",
+    "baselines": ["persistence", "seasonal_persistence", "historical_climatology"],
+    "experiments": ["retrospective", "verified_strict_asof"],
+    "evaluation": "rolling_origin"
+  },
+  "splits": {
+    "train_years": [2022, 2023],
+    "validation_years": [2024],
+    "development_test_years": [2025],
+    "protected_final_years": [2026],
+    "spatial_block_column": "spatial_block_id"
+  },
+  "ablation_groups": ["baseline", "dynamic_world", "landsat_optical", "climate", "worldpop", "dem", "roads", "lcz", "neighborhood", "historical_lst_lags"],
+  "artifact_contract": ["model_config", "dataset_checksum", "feature_list", "split_manifest", "random_seed", "metrics", "residual_plots", "actual_vs_predicted", "spatial_error_maps", "per_region_metrics", "feature_importance", "ablation_results", "prediction_intervals", "best_checkpoint"]
+}
+

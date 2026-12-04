@@ -1,0 +1,2205 @@
+{
+  "schema_version": "urbancool-full-research-source-submission-1",
+  "generated_at_utc": "2026-12-04T15:08:23.3969542Z",
+  "source_workspace": "E:/UrbanCool_AI",
+  "snapshot_policy": "allowlisted clean snapshot; excludes runtime, raw/master/historical/blind data and credentials",
+  "file_count": 439,
+  "total_bytes": 22828879,
+  "files": [
+    {
+      "path": ".env.example",
+      "size_bytes": 159,
+      "sha256": "6e633a239ca9388fbab50da1e3aaba29acbf46b2020f33fa28d830900abc9a46"
+    },
+    {
+      "path": ".gitattributes",
+      "size_bytes": 32,
+      "sha256": "23302dd90b8bb74b44d365fafef8df20f809b61cb347023951ecf60a88a29651"
+    },
+    {
+      "path": ".gitignore",
+      "size_bytes": 897,
+      "sha256": "7d6a231b7aaf6549198ac25282b0dffdb3dbd05a1344084a3568545e54430b29"
+    },
+    {
+      "path": "architecture/api_contract.yaml",
+      "size_bytes": 1311,
+      "sha256": "aed2b06247e2d465bc132ffa197eec9e32ba84af18041919c77cccda85f7bdca"
+    },
+    {
+      "path": "architecture/database_schema_proposal.sql",
+      "size_bytes": 3098,
+      "sha256": "7ac1252569b0f569b769c2224432e96b0027d434754a0ffa7b96f5ecc2f53cab"
+    },
+    {
+      "path": "Bao_cao_Stage06.md",
+      "size_bytes": 5924,
+      "sha256": "bf0e3c3d2ec2af1516b2faf085a70700f131660e09cdf977bad1700dab1e3c17"
+    },
+    {
+      "path": "build_report_xlsx.py",
+      "size_bytes": 7096,
+      "sha256": "57aa0f7290af6b1d0474804cd84656e2434e1526551df5b2b9dbaa40ede90a44"
+    },
+    {
+      "path": "configs/feature_availability.json",
+      "size_bytes": 4568,
+      "sha256": "58c32a10a8a8a7f03ee855c401c1b2161d074add525fddfe91b561f1620cb89c"
+    },
+    {
+      "path": "configs/final_test_registry.json",
+      "size_bytes": 949,
+      "sha256": "accf68b4981378b42ad5da3eff9b1bcd8e4873a694b508f166f7267c59e93130"
+    },
+    {
+      "path": "configs/full_city_dataset_schema.json",
+      "size_bytes": 1381,
+      "sha256": "dc1b954a5bd7d067d1f92ff1abdf929722dd93e212040add740bdb9e9fab7dce"
+    },
+    {
+      "path": "configs/full_city_feature_registry.json",
+      "size_bytes": 2161,
+      "sha256": "cb31615753b0a1ac669aa3e46d8ca576af0fe05e2c0fc8f4df2f979efa451ec9"
+    },
+    {
+      "path": "configs/missing_data_policy.json",
+      "size_bytes": 1409,
+      "sha256": "b50b474142dfb2b79ee40dcf24c77f18e58b29b75cf478ab714a7411e83a756e"
+    },
+    {
+      "path": "configs/phase10_feature_registry.json",
+      "size_bytes": 2921,
+      "sha256": "22822b6315b9696c5d178fde247db7a50ee0acab9ee21e4332e7fbd83bb6e1ee"
+    },
+    {
+      "path": "configs/phase13_ablation_config.json",
+      "size_bytes": 854,
+      "sha256": "7df06d2ad22d68474b0a3c6444bd2b275ff858ea06454539260cfb4a192f52d0"
+    },
+    {
+      "path": "configs/phase13_dataset_registry.json",
+      "size_bytes": 1398,
+      "sha256": "a9905f2298050b73c888d0724a652ea2149757fc649d5e08ea2f1ef8613481e7"
+    },
+    {
+      "path": "configs/phase13_feature_availability_audit.json",
+      "size_bytes": 5688,
+      "sha256": "6301bed03576ea62eb1b6ba04ad820b286743d64d4d31eab4bb5694f75453895"
+    },
+    {
+      "path": "configs/phase13_model_feature_whitelists.json",
+      "size_bytes": 899,
+      "sha256": "db3386c2dd78355a293b5deb579a12c658b25ab9ea425a9cbf3a68e02139a79e"
+    },
+    {
+      "path": "configs/phase13_source_registry.json",
+      "size_bytes": 1278,
+      "sha256": "32eb0fc9fcc842aaec781902444b7043f3ea6e7fb07903e7bd62ec025b059108"
+    },
+    {
+      "path": "configs/phase14_training_config.json",
+      "size_bytes": 1324,
+      "sha256": "bdb8a59329283cb25cce8c6b6fd46f7437ed8aa7ccb7f8666738bf58d1a88547"
+    },
+    {
+      "path": "configs/phase18_historical_storage_policy.json",
+      "size_bytes": 744,
+      "sha256": "b71f7b4c7f322589af6edfc47a5f1b1085561e494eabf8ad9ee1d949d45e036f"
+    },
+    {
+      "path": "configs/project.json",
+      "size_bytes": 1018,
+      "sha256": "1640c9e48f615b53429485fe58de7d4d60e777d30b8feb97a306edfcc2277e7d"
+    },
+    {
+      "path": "data/DATA_MANIFEST.json",
+      "size_bytes": 2707,
+      "sha256": "ec8b948a8855c5cd0d7f03f893702157a81d6113bc881f77bc0c0520c951efb6"
+    },
+    {
+      "path": "data/sample_cell_month.csv",
+      "size_bytes": 454,
+      "sha256": "7c1f24817ffc235cc9d65297455231bceee4e48db8d0ae6be6c69546869acf5d"
+    },
+    {
+      "path": "docs/DATA_SOURCES_AND_LICENSES.md",
+      "size_bytes": 1897,
+      "sha256": "58a9c6c461917ab7a17b761ae5fb323c8f94161f881a256e376acbe8a2e17452"
+    },
+    {
+      "path": "docs/earth_engine_audit.md",
+      "size_bytes": 1405,
+      "sha256": "4a715c34d2422b37ce0cc1768c4d429d90c6cc1855c3c616181dab035cac3541"
+    },
+    {
+      "path": "docs/final_test_protocol.md",
+      "size_bytes": 992,
+      "sha256": "a98db2593d5b81223bee81038b2f1b225b474f0d185fe62f2e2b23720cfa87ab"
+    },
+    {
+      "path": "docs/implementation_status_source_snapshot.md",
+      "size_bytes": 605,
+      "sha256": "ff2a66106d5e4cca59a8441c5254556f6ea4517082f049ba8668e9c2daac19ce"
+    },
+    {
+      "path": "docs/REPRODUCIBILITY.md",
+      "size_bytes": 2955,
+      "sha256": "72344bed5938a4db9dff9b29465616de7926427de679a86594bf6801e57692e3"
+    },
+    {
+      "path": "docs/research_report/00_README.md",
+      "size_bytes": 1483,
+      "sha256": "e396ab691e394d401baa19bab9ceaf6cf6d5df4112eaac3b80ae4081efb59988"
+    },
+    {
+      "path": "docs/research_report/01_PROJECT_OVERVIEW.md",
+      "size_bytes": 2161,
+      "sha256": "d394dc1368da5caa4069b82f762e00310a581cd5df0bb60ab2e9da56e1cc9d41"
+    },
+    {
+      "path": "docs/research_report/02_RESEARCH_TIMELINE.md",
+      "size_bytes": 2905,
+      "sha256": "3fb834707574c309b1b76863de1596e4e559e13059b14701acb1337f22fc618c"
+    },
+    {
+      "path": "docs/research_report/03_DATASET_AND_DATABASE.md",
+      "size_bytes": 2984,
+      "sha256": "2173f007fdf2e5e074d043a24a149ec17acd398f3241b683992dd4f4ed23cabd"
+    },
+    {
+      "path": "docs/research_report/04_RESEARCH_METHODOLOGY.md",
+      "size_bytes": 1830,
+      "sha256": "d70d7f4b62b355cd732638fbbbdb425b5d838c483d9d42a6f33748bd9b29c753"
+    },
+    {
+      "path": "docs/research_report/05_DATA_QUALITY_RESULTS.md",
+      "size_bytes": 1333,
+      "sha256": "ce4997b342062fa5ac9a1189c8e74d0d129ef91dee9f65606399f024efb7ac91"
+    },
+    {
+      "path": "docs/research_report/06_HOTSPOT_RESULTS.md",
+      "size_bytes": 881,
+      "sha256": "65525d636e6401150027ad0bb4608f20155ab5a260e0195fac0a8f67f483887b"
+    },
+    {
+      "path": "docs/research_report/07_MODEL_A_RESULTS.md",
+      "size_bytes": 1356,
+      "sha256": "ad6bc5fc2e74d146895d162ca7711e7ebae51e58f01c79fc1e36af99dfe00899"
+    },
+    {
+      "path": "docs/research_report/08_MODEL_B_RESULTS.md",
+      "size_bytes": 850,
+      "sha256": "b438b65cdaf770431a6710d77bfbbc7b4f5fc194ed999869ffda0f6dce657fd4"
+    },
+    {
+      "path": "docs/research_report/09_SCIENTIFIC_SENSITIVITY.md",
+      "size_bytes": 917,
+      "sha256": "d26b1898d758ec289edaaf85cad51b5be135d1332bcb3524848c46043c8daf38"
+    },
+    {
+      "path": "docs/research_report/10_SYSTEM_ARCHITECTURE_WEBGIS.md",
+      "size_bytes": 924,
+      "sha256": "aba9e8e59280d276b5aea8962b6db4ba008895d3740b6611e2d396d9d7ae4980"
+    },
+    {
+      "path": "docs/research_report/11_PARALLEL_DEVELOPMENT.md",
+      "size_bytes": 861,
+      "sha256": "22d74d898cfe50758e2eff255c5a9c0cdb4e3ff42afb7a732342490889d7565b"
+    },
+    {
+      "path": "docs/research_report/12_PERFORMANCE_AND_REPRODUCIBILITY.md",
+      "size_bytes": 985,
+      "sha256": "ccb7c0293a95ad031dbf086fa106ca72297be11abe1a5965ea13d87bd7a9ba93"
+    },
+    {
+      "path": "docs/research_report/13_CURRENT_PROJECT_STATUS.md",
+      "size_bytes": 803,
+      "sha256": "03ec8ea646afb61cc098f26380314b1b0c8a38d6b4f1a53b6f9070d181beee47"
+    },
+    {
+      "path": "docs/research_report/14_RESEARCH_LIMITATIONS.md",
+      "size_bytes": 1097,
+      "sha256": "8de38bcc4e8e02a4b0f14714c7c413eaa0211e6ac98211c5f4d1f8f0765bf98d"
+    },
+    {
+      "path": "docs/research_report/15_REPORT_UPDATE_RECOMMENDATIONS.md",
+      "size_bytes": 1908,
+      "sha256": "0217bbc1bde6266848b9594b3e2eb272fefa3dfc0810d29839ef68322cc0acd5"
+    },
+    {
+      "path": "docs/research_report/architecture/database_erd.mmd",
+      "size_bytes": 299,
+      "sha256": "93f1125052f17ca04d1abbb3b92a4e856610aa2df7570c005ae9c6a4ed3c4abe"
+    },
+    {
+      "path": "docs/research_report/architecture/database_migration_plan.md",
+      "size_bytes": 384,
+      "sha256": "36707b4cc9fbff54d77511a4b2c233467d243f0bd1878317771b67e2ba45131a"
+    },
+    {
+      "path": "docs/research_report/architecture/database_schema_proposal.sql",
+      "size_bytes": 3098,
+      "sha256": "7ac1252569b0f569b769c2224432e96b0027d434754a0ffa7b96f5ecc2f53cab"
+    },
+    {
+      "path": "docs/research_report/architecture/integrated_dataset_contract.json",
+      "size_bytes": 12871,
+      "sha256": "2654b98aaf453070d997920329600e0fc04ce29b1bfb4a794983d0c43dc4a15e"
+    },
+    {
+      "path": "docs/research_report/architecture/webgis_readiness.json",
+      "size_bytes": 433,
+      "sha256": "1486eecb345f157485cbc966640a9fa5e3208ad651fa378a0a86a3106cfbb763"
+    },
+    {
+      "path": "docs/research_report/CLAIM_EVIDENCE.csv",
+      "size_bytes": 13733,
+      "sha256": "f099ebb3f84e5b5a0fd083b2fa66b6136d5a2eb0446dbeb36c0a5603c9b2d8c6"
+    },
+    {
+      "path": "docs/research_report/DATA_DICTIONARY.csv",
+      "size_bytes": 10482,
+      "sha256": "10ce4e36934b9698ad43c1cd43f170818f4f7ae99a65bdbacdb27569b497d3ac"
+    },
+    {
+      "path": "docs/research_report/EVIDENCE_CONFLICTS.md",
+      "size_bytes": 2038,
+      "sha256": "ab89bf90f78ea191e08d1ad69c943b74596d86d5dba7eb6ca93ebdc7378e0e68"
+    },
+    {
+      "path": "docs/research_report/figures/annual_2025_09_hotspot.png",
+      "size_bytes": 33547,
+      "sha256": "11481c1cf21a75108c0051c4f15a8f045bee894d050c7172b40873981a44206c"
+    },
+    {
+      "path": "docs/research_report/figures/annual_2025_hotspot_support.png",
+      "size_bytes": 60361,
+      "sha256": "94fe78edda8286aab1f8b2dacb9b27c9bc58413709e8034060eca28cb799338f"
+    },
+    {
+      "path": "docs/research_report/figures/annual_2025_hotspot_uncertainty.png",
+      "size_bytes": 65144,
+      "sha256": "9970262e7fbec03a8e429366f3ff4f8bb08f22c664a8be7679855f93f9bcffe9"
+    },
+    {
+      "path": "docs/research_report/figures/annual_model_a_actual_vs_predicted.png",
+      "size_bytes": 318883,
+      "sha256": "dd3bf29fd83cd676b48f37d631f3c4e38a1587ce7adb16a672342f497970e481"
+    },
+    {
+      "path": "docs/research_report/figures/dynamic_world_per_class_metrics.png",
+      "size_bytes": 59643,
+      "sha256": "cacaa5b3ad1754bdb5b6196b8e1aac39796280caed7f57304c34e3d1cc6a6d81"
+    },
+    {
+      "path": "docs/research_report/figures/phase14_feature_coverage.png",
+      "size_bytes": 120192,
+      "sha256": "e7640d185510bf8be288a241b3d451a4fc4a4d96092fb23d253011158552db97"
+    },
+    {
+      "path": "docs/research_report/figures/phase15_actual_vs_predicted.png",
+      "size_bytes": 150117,
+      "sha256": "0abde4ec33f621fd97b5bf208cf5d2bd4474424ebb336939027ec3a16251381f"
+    },
+    {
+      "path": "docs/research_report/figures/phase15_error_by_month.png",
+      "size_bytes": 51477,
+      "sha256": "73702a5c13b9517b63bfed5effa8ac16fe59646a8859b55e03a098e6e5324a4e"
+    },
+    {
+      "path": "docs/research_report/figures/phase17_heldout_ablation.png",
+      "size_bytes": 83851,
+      "sha256": "1168cb22a493f1be466a5caab0cf961dbd765600f1ec8c54b8c0f3a3554fa24b"
+    },
+    {
+      "path": "docs/research_report/figures/phase17_monthly_hotspot_map.png",
+      "size_bytes": 206623,
+      "sha256": "32a3b02be5e9f46d57d0501ba748c783af3c943829a995a602b28fc51555c1cb"
+    },
+    {
+      "path": "docs/research_report/figures/terrain_sample_distribution.png",
+      "size_bytes": 83542,
+      "sha256": "3b153ddf9ba4c81ba47d951a03986f149df236d24c76dbb204969336e48a4f90"
+    },
+    {
+      "path": "docs/research_report/figures/webgis_offline_edge.png",
+      "size_bytes": 244384,
+      "sha256": "fb6f10ba3462c7ec971c613ae54f26bfcecc5b6999bdf1f2c285cacbb63f7b0c"
+    },
+    {
+      "path": "docs/research_report/REFERENCES.md",
+      "size_bytes": 945,
+      "sha256": "67dba612241b2b98affb0993c7eff5076fbc80519db4c2f8f2c63b4ffb84fe1b"
+    },
+    {
+      "path": "docs/research_report/tables/ANNUAL_HOTSPOT_SENSITIVITY_TRANSITIONS.csv",
+      "size_bytes": 1385,
+      "sha256": "16532b9f9860e7fbadb54b0de0231be1b49fff64a840ebabf28fcaa128251412"
+    },
+    {
+      "path": "docs/research_report/tables/ANNUAL_MODEL_A_RESEARCH_METRICS.csv",
+      "size_bytes": 88823,
+      "sha256": "14b4af1e13c22ad4ce9bfef6dd1fdadf99db5ca2cd71bc04416f848f0d85ff73"
+    },
+    {
+      "path": "docs/research_report/tables/DATABASE_DATA_DICTIONARY.csv",
+      "size_bytes": 380,
+      "sha256": "9a9536ddecf8581e272bbf5721d701bdab11c299868a672b3d365f2e7e4d1fad"
+    },
+    {
+      "path": "docs/research_report/tables/FEATURE_PROVENANCE_REGISTRY.csv",
+      "size_bytes": 25754,
+      "sha256": "65f2781c39820a2349702b5a2af64b5272541697b068297c214c94fd039e5f55"
+    },
+    {
+      "path": "docs/research_report/tables/HISTORICAL_STAGE2_SCIENTIFIC_QC.csv",
+      "size_bytes": 2008,
+      "sha256": "698d0cabbab3d37346727e68d5fbfb1cb9aed354cba1e800e6c001a359bbe3a0"
+    },
+    {
+      "path": "docs/research_report/tables/LANDCOVER_QC_FINAL.csv",
+      "size_bytes": 341581,
+      "sha256": "812791e596151f36e19a473e8a90b9eb788c3c97e30ea7ebb12d720c0775de8c"
+    },
+    {
+      "path": "docs/research_report/tables/MODEL_A_PHASE15_METRICS.csv",
+      "size_bytes": 15000,
+      "sha256": "3c73494ac8bb9d1b13fd30a8a11f5e69f5978b73644a8388995f53797d9d79d9"
+    },
+    {
+      "path": "docs/research_report/tables/MODEL_A_PHASE16_MONTHLY_METRICS.csv",
+      "size_bytes": 1885,
+      "sha256": "f8f3830f8b6abb3d1185d4606f24f2be826e5db4018e79bc9785631a1ccbc5cd"
+    },
+    {
+      "path": "docs/research_report/tables/PHASE14_FEATURE_COVERAGE.csv",
+      "size_bytes": 48562,
+      "sha256": "5b1df8cbf169742a81af516096d1405f3cdfdf9e71a38fcac809e788bca7cdec"
+    },
+    {
+      "path": "docs/research_report/tables/PHASE17_MATCHED_CALENDAR_METRICS.csv",
+      "size_bytes": 3248,
+      "sha256": "8d210b69b374b4e229716605c00d6b3ba658a431786e13d7db0d849228b46478"
+    },
+    {
+      "path": "docs/research_report/tables/TERRAIN_SENSITIVITY_METRICS.csv",
+      "size_bytes": 25848,
+      "sha256": "fbbf36c50a404ce537bfa96121d68fb93415fe8ebb3e0d41c15300745d16b3bd"
+    },
+    {
+      "path": "docs/SOURCE_INVENTORY.md",
+      "size_bytes": 1606,
+      "sha256": "e3620d3a7f6f389624b107eeb310b662a6891447c7400c793d661e12abcc4219"
+    },
+    {
+      "path": "docs/SUBMISSION_SCOPE.md",
+      "size_bytes": 2027,
+      "sha256": "f932f6dee99022c5d63516fa4bafbe0bd9435c7e823793f6a9cfe19bae56dbd1"
+    },
+    {
+      "path": "docs/TESTING.md",
+      "size_bytes": 1683,
+      "sha256": "def4fda885ed7da89d7f18f3242946754a94147742a3e400c816bc244cd86bcc"
+    },
+    {
+      "path": "earth_engine/README.md",
+      "size_bytes": 2745,
+      "sha256": "95f358118125e1e12579b38b40565fb40401f5e8811c050dc39186bdc60ad88a"
+    },
+    {
+      "path": "earth_engine/UrbanCool_EarthEngine_Stage01_04.js",
+      "size_bytes": 11695,
+      "sha256": "4a1c5e0e36ad0f416de1ee8b090611b834ff95fa2ce453db55a340f12b470efe"
+    },
+    {
+      "path": "earth_engine/UrbanCool_EarthEngine_Stage05.js",
+      "size_bytes": 10921,
+      "sha256": "34bc0ca468049be6ba8098fe6dddfff6ed3e612f6f60acac518116280c9bad88"
+    },
+    {
+      "path": "experiment_manifest.json",
+      "size_bytes": 2462,
+      "sha256": "b74e28ec9384674b36e364a74c087be8470df7e06f3c6dd1fa988f3ed7449ecb"
+    },
+    {
+      "path": "interactive_review/tools/embed_auto_qc.py",
+      "size_bytes": 15919,
+      "sha256": "6b01e23adf7c5d10bd24c4ee3ae2d6dfd74379d83bb19ef21edb0dd752be4e6e"
+    },
+    {
+      "path": "interactive_review/tools/embed_preview_geometry.py",
+      "size_bytes": 3757,
+      "sha256": "55a619784e5b65eabc64e6fe3759c37307d9780f9ce44ef00426a95c6186ddb0"
+    },
+    {
+      "path": "interactive_review/tools/finalize_preview_text.py",
+      "size_bytes": 2102,
+      "sha256": "e57510534768f1227645e5ee7460c51b07b5f32bbf99e089b4b48f8d9fb73eeb"
+    },
+    {
+      "path": "interactive_review/tools/import_ai_drafts.py",
+      "size_bytes": 7597,
+      "sha256": "fc672fb6e1e9a02f1172f2f19f4dc511d477f90ce18d6aec4d44ba6830268ebb"
+    },
+    {
+      "path": "interactive_review/tools/integrate_multispectral_ui.py",
+      "size_bytes": 5357,
+      "sha256": "40ee3e4b29aac93d44e98fc2b883542c178d55ff2a0043d408b276c7adf5f8b4"
+    },
+    {
+      "path": "interactive_review/tools/patch_auto_selftest.py",
+      "size_bytes": 3325,
+      "sha256": "895923b33228432fe8084b189bc9f5dba2d8f9aea5e0ce98b7fbcfe2a6098a25"
+    },
+    {
+      "path": "interactive_review/tools/prepare_auto_qc.py",
+      "size_bytes": 23933,
+      "sha256": "a02cc88c9ad34253a0481df1da7c8fca63c9a949b49a84e50c81121dc8b653ce"
+    },
+    {
+      "path": "interactive_review/tools/prepare_multispectral_evidence.py",
+      "size_bytes": 17008,
+      "sha256": "4f56b8e6363df719e330d26f1ebd9ddffe813757c8b3a0fe1ffc53b50e79d1ee"
+    },
+    {
+      "path": "interactive_review/tools/validate_auto_qc.py",
+      "size_bytes": 7549,
+      "sha256": "b086a5029da07656628992ac3b21831e47883c8f44d34e601dc49c8ebbe35dc9"
+    },
+    {
+      "path": "interactive_review/tools/validate_multispectral_evidence.py",
+      "size_bytes": 10159,
+      "sha256": "c48d88f3bdf3bea927aed9240bc6d315eb8fe134102a9f51e015a84fdbd85c28"
+    },
+    {
+      "path": "NOTICE.md",
+      "size_bytes": 3433,
+      "sha256": "b8db07469ae8457f603ad91c9f40c2bfcfb8c2510bff10cbcd3aa109b1119185"
+    },
+    {
+      "path": "pyproject.toml",
+      "size_bytes": 954,
+      "sha256": "d7191de67a202bab4ea44164b43a696b2429697ebd6c2fabc445604a17e3bd9c"
+    },
+    {
+      "path": "qa_validation.json",
+      "size_bytes": 772,
+      "sha256": "a531b159deb02e3c4fea0a8b850c194f9c0135083d0da76b53d7152408a199e0"
+    },
+    {
+      "path": "README.md",
+      "size_bytes": 11017,
+      "sha256": "4cb74816eeb3b4149362c00f78b7f1b7f692d123943ef243680d7b3bd796f466"
+    },
+    {
+      "path": "requirements.txt",
+      "size_bytes": 173,
+      "sha256": "ee384257f914ca0d951389b35536fe72a14932ce3f5b5058d93ed7d1482e395c"
+    },
+    {
+      "path": "results/forecasting/forecast_hotspot_metrics.json",
+      "size_bytes": 292,
+      "sha256": "8f9479cdb186e8add0883c1246feae917c2966dafecc7915bb3713aefded22b7"
+    },
+    {
+      "path": "results/forecasting/forecast_manifest.json",
+      "size_bytes": 1133,
+      "sha256": "987e856e064c8c78955808719ab0b020fa9dfe4ad7e75716ba5618d3902637c2"
+    },
+    {
+      "path": "run_stage06.py",
+      "size_bytes": 36294,
+      "sha256": "35be6d8b1aade4b04fc51369049995a5b6e15add882806d4bc13eeb5855ed34d"
+    },
+    {
+      "path": "scripts/__init__.py",
+      "size_bytes": 37,
+      "sha256": "9e255f3ddc28d91b2a02267a1ac4693b9e4c26e08457fae811d68709facd0378"
+    },
+    {
+      "path": "scripts/analyze_phase17_holdout.py",
+      "size_bytes": 22720,
+      "sha256": "fc06c139c9adda36f493ddf43d809556382cab2c233e6272b654d0f1b70b08da"
+    },
+    {
+      "path": "scripts/analyze_phase17_results.py",
+      "size_bytes": 36793,
+      "sha256": "8cbe53b887f10d0551eeafa1d90d497512e806b81610a7bb3d9a35635981d17a"
+    },
+    {
+      "path": "scripts/analyze_phase17_supplemental.py",
+      "size_bytes": 30785,
+      "sha256": "8ad0335685260db5e80a44fedd26dc28907128f52d3e791053cb5e37e52fce38"
+    },
+    {
+      "path": "scripts/analyze_phase18_annual.py",
+      "size_bytes": 20322,
+      "sha256": "0ca0ef52fa977e9a324601262b49a10883173becfda8423aa2ced6619043acec"
+    },
+    {
+      "path": "scripts/analyze_phase18_continuation_targets.py",
+      "size_bytes": 5881,
+      "sha256": "423dc10f73439b96ddceea5b2a998166cece881dde11bef935f22819a15cbb4d"
+    },
+    {
+      "path": "scripts/analyze_phase18_execution.py",
+      "size_bytes": 12382,
+      "sha256": "e4001d927ae5756133fc5bc5d00b755f4f186e59664b081dcc184db9c60f5ddf"
+    },
+    {
+      "path": "scripts/analyze_phase18_full_city_scaleup.py",
+      "size_bytes": 17581,
+      "sha256": "db0f5a466b2e30b9a801f361ea1250d85ce59c66cec996a347a093f3770bac5c"
+    },
+    {
+      "path": "scripts/analyze_phase18_observed_continuation.py",
+      "size_bytes": 15992,
+      "sha256": "1fc64bf3729358a724cbaeff07ae0f2b3e4ce74a7da5fc70a60c40ecb7bf4283"
+    },
+    {
+      "path": "scripts/analyze_phase18_terrain_sensitivity.py",
+      "size_bytes": 55508,
+      "sha256": "6390814509c98b57a0c035a216ffc450f0ccde9a7f0f5b9c0401489660b017e6"
+    },
+    {
+      "path": "scripts/assemble_phase10_datasets.py",
+      "size_bytes": 3815,
+      "sha256": "14eaedfb768029dd7e60b7d7ac0aaa3cc4a8442f98920e35c6658d8e9c58de90"
+    },
+    {
+      "path": "scripts/audit_boundary_grid.py",
+      "size_bytes": 6307,
+      "sha256": "7810788088dceebdbf1fa67d8214be17538fb148c2cab4338fad86bb4a7b92e9"
+    },
+    {
+      "path": "scripts/audit_phase13_full_city.py",
+      "size_bytes": 73503,
+      "sha256": "85ca40ee31c90993cf0470b6ba1cd5a9d0c5bc110f98551e072118cb6dc33fac"
+    },
+    {
+      "path": "scripts/audit_phase18_annual_asset_collisions.py",
+      "size_bytes": 16806,
+      "sha256": "4fae6a1f97116a776e03284fd2e797feec62d88df9070699664c45f913cd1f80"
+    },
+    {
+      "path": "scripts/audit_phase18_annual_final_recovery.py",
+      "size_bytes": 12167,
+      "sha256": "d0e569d19e98305aa45f95a4bc7e0db49968cf88bc5b255c8b107ad5bb0a2ab8"
+    },
+    {
+      "path": "scripts/audit_phase18_annual_scientific_correctness.py",
+      "size_bytes": 31874,
+      "sha256": "6db1ee044951ae6ae726f04ce407385ed49704fe7401a64d284e8dd5a2639850"
+    },
+    {
+      "path": "scripts/audit_phase18_feature_recovery.py",
+      "size_bytes": 44984,
+      "sha256": "52c2e95f115f8329867d4acbd15ee43ffe58cbd9906be11e7b845b5e485f6682"
+    },
+    {
+      "path": "scripts/audit_phase18_historical_stage1.py",
+      "size_bytes": 11068,
+      "sha256": "03b177c49b5676dd69aa908213ee5e7b8f07384ecb67e37c416a5051e77cf360"
+    },
+    {
+      "path": "scripts/audit_phase18_historical_storage_window.ps1",
+      "size_bytes": 2633,
+      "sha256": "f6580babb3489d8c03a34fcfdd350cf8b987ae5f0c114fdb057f29dd4ecdd9ec"
+    },
+    {
+      "path": "scripts/audit_phase18_post_stage1_readiness.py",
+      "size_bytes": 42896,
+      "sha256": "12e6b39817d3f8edf967ee641d3d0ee34a379cf7370a93b35b94b8330b34e6b5"
+    },
+    {
+      "path": "scripts/audit_phase18_post_stage2.py",
+      "size_bytes": 51445,
+      "sha256": "1968f46b92370ebb171f74fe88577d48fd96194794f041e1c9a05293c0ad1cb6"
+    },
+    {
+      "path": "scripts/audit_phase18_s1_s2_optimization.py",
+      "size_bytes": 5716,
+      "sha256": "0671ee7ae5fd49fd845558c020bab6492414f7b452db262069563599f3545bba"
+    },
+    {
+      "path": "scripts/audit_phase18_stage2_interruption.py",
+      "size_bytes": 6868,
+      "sha256": "4916156fe29b4d6099d57d0b129cfa9580b09026c7841408653ea0fc3c2337ba"
+    },
+    {
+      "path": "scripts/audit_phase18_stage3_lineage_results.py",
+      "size_bytes": 4191,
+      "sha256": "d881bc3e55dddc9e120e3e7414198cdcf7f0f4560adc00b0aa3268b300e98f4d"
+    },
+    {
+      "path": "scripts/audit_phase18_stage3_live.py",
+      "size_bytes": 96415,
+      "sha256": "f365e2a6d235aea88d95b03237e0ffff53ec6c4cad077e91b4a1b045aa8c9269"
+    },
+    {
+      "path": "scripts/audit_phase18_stage3_tranche1.py",
+      "size_bytes": 14229,
+      "sha256": "eff28d8790d3133be3427735765c31afb756fcbc46fa26dc3b505b596214b664"
+    },
+    {
+      "path": "scripts/augment_phase16_diagnostics.py",
+      "size_bytes": 15713,
+      "sha256": "95ddc0c6ff75ba05369c1215c07ef88cd96640b2396ca18051bec7177d8da215"
+    },
+    {
+      "path": "scripts/benchmark_phase18_historical_scheduler.py",
+      "size_bytes": 8027,
+      "sha256": "dafa009f993118d362b870c08af1252b6c28415a78c90685d9988ba057d2c617"
+    },
+    {
+      "path": "scripts/build_boundary.py",
+      "size_bytes": 5489,
+      "sha256": "530c419cb75a9a0660ac116f5643ce4f21707977a96511974e1b994adf246e81"
+    },
+    {
+      "path": "scripts/build_codex_unresolved_outputs.py",
+      "size_bytes": 19268,
+      "sha256": "1eb6810614ebefc8ed9a19097a74de1aeae3ad1e11f9987cd65e219acf25fb38"
+    },
+    {
+      "path": "scripts/build_grid.py",
+      "size_bytes": 4755,
+      "sha256": "c4e824c2617182e348c6e3136ac1c3707d605f4ddf8cb72c5f8ed079341a79fa"
+    },
+    {
+      "path": "scripts/build_phase10_static_sample.py",
+      "size_bytes": 4533,
+      "sha256": "efe34e6cd510eec3784bbe8cceae72cb01f1e6a976fe6be88448f53c5c3afcc3"
+    },
+    {
+      "path": "scripts/build_phase11_forecast_pairs.py",
+      "size_bytes": 5566,
+      "sha256": "3de2d0272982afb6f745e065cf2e13bd12405655efae7850fb07e89e6a808dd5"
+    },
+    {
+      "path": "scripts/build_phase12_forecast_pairs.py",
+      "size_bytes": 5165,
+      "sha256": "12fe683943b90ba154397e6acdf5a791612a151be6340b7dd1355dcdca980ab3"
+    },
+    {
+      "path": "scripts/build_phase13_master_artifacts.py",
+      "size_bytes": 409,
+      "sha256": "6417d58d20e111c49420cd61b733fe2e801b73e6d1e109abfbca045d76580509"
+    },
+    {
+      "path": "scripts/build_phase13_roads.py",
+      "size_bytes": 4629,
+      "sha256": "a067ebbbf45a868953504194bab8d06fbb26871e058d7548748b2518851bba4b"
+    },
+    {
+      "path": "scripts/build_phase18_parallel_development.py",
+      "size_bytes": 51861,
+      "sha256": "d1786221693499a0ad1e72dfb03b8a6570050bb84eb85eb0d1fae0a3f35b6fca"
+    },
+    {
+      "path": "scripts/build_research_report_evidence_package.py",
+      "size_bytes": 54949,
+      "sha256": "4b0fed15de46f02d092e43202e185aa7aa65b5760e81754f05fcd45af054929e"
+    },
+    {
+      "path": "scripts/build_unresolved_contact_sheets.py",
+      "size_bytes": 2971,
+      "sha256": "1bef5b943119779732a9e06fb1bc5b3dfb33e9c2c0e3c9ed983d3572bd80ab1a"
+    },
+    {
+      "path": "scripts/build_vercel_review_bundle.py",
+      "size_bytes": 5416,
+      "sha256": "6e827554bc3e6e9d951818d7219f72d77a6e83a89dc60b9878521420e9e7ad97"
+    },
+    {
+      "path": "scripts/capture_phase17_gee_status.py",
+      "size_bytes": 3907,
+      "sha256": "3ddb23d5e2bd6b213c5bc11bd006c5d78c99fce2e3528fa7df87ae3b9fe78eda"
+    },
+    {
+      "path": "scripts/check_earth_engine.py",
+      "size_bytes": 588,
+      "sha256": "1f3356e0e41be2236b4dcd1fee86a1eaa550d77994b76320f976c91f869e8ff3"
+    },
+    {
+      "path": "scripts/check_environment.py",
+      "size_bytes": 1115,
+      "sha256": "ac44c2595a6b805367f781766f877b3e1b0955434fbda669f681b306d5f7cd86"
+    },
+    {
+      "path": "scripts/complete_grid_region_assignment.py",
+      "size_bytes": 2887,
+      "sha256": "0e15c5c7d6cdf534bd9eefb10280febc3bcfac0d7a0dbbc548eed397f8cdd0ff"
+    },
+    {
+      "path": "scripts/complete_phase18_annual_audit.py",
+      "size_bytes": 12636,
+      "sha256": "4d837006fbed463eea437b99e2c83d989770539c49b4d218f4263d409d660a9a"
+    },
+    {
+      "path": "scripts/complete_phase18_parallel_integration.py",
+      "size_bytes": 56562,
+      "sha256": "7d0ab792fee15b8446b83cbb162122e0de8c30f75bf2eba13632dc717d3b1b17"
+    },
+    {
+      "path": "scripts/configure_vercel_review_access.py",
+      "size_bytes": 930,
+      "sha256": "4fff01c577be732f764a48167b8758f35011f340c22cec6f245015a96d86dfd8"
+    },
+    {
+      "path": "scripts/create_batch_manifest.py",
+      "size_bytes": 3333,
+      "sha256": "8edf2d58688aa7f43fef07e0c3e11f82b4966803e32393502ed597a30eb5d95d"
+    },
+    {
+      "path": "scripts/direct_usgs_representative_crosscheck.py",
+      "size_bytes": 3975,
+      "sha256": "d8fbb27a90c1686ae971a5481fdc1f5d0d308bbad01f741a380e52cf2fdc97b9"
+    },
+    {
+      "path": "scripts/ee_fixed_grid.py",
+      "size_bytes": 1816,
+      "sha256": "f4654c287e7d7e5984d4bad4635a16f88c50b1abdceb7951730fe9ee083a07b5"
+    },
+    {
+      "path": "scripts/evaluate_forecast_hotspots.py",
+      "size_bytes": 1854,
+      "sha256": "db6ef72a2faef0cca9ebe457e53cd9b809008eab726f1c2c2d378fe6be3f12b5"
+    },
+    {
+      "path": "scripts/export_landcover_reviews.py",
+      "size_bytes": 361,
+      "sha256": "cdc7a5bbce3a8c49c84babd428edea95cf7a49d40aeb60619af1f46f5316f364"
+    },
+    {
+      "path": "scripts/extract_phase11_static_tranche.py",
+      "size_bytes": 4851,
+      "sha256": "12aeded23c373a6e13801ef423b383b159e0831858377b61f399ddfefdd7d4e1"
+    },
+    {
+      "path": "scripts/extract_phase12_static_tranche.py",
+      "size_bytes": 6971,
+      "sha256": "ea7b0152fbd66e414064fb628644eb33f27050fd1d5dc7aa0a494e7c6711f977"
+    },
+    {
+      "path": "scripts/finalize_phase12_temporal.py",
+      "size_bytes": 9469,
+      "sha256": "11d8061d2aaa2dd5c307e1fc8d1d5931b7617a9caaa155e146cac9411cfefe48"
+    },
+    {
+      "path": "scripts/finalize_phase17_data_recovery.py",
+      "size_bytes": 12316,
+      "sha256": "d2cb0c6c8884a398b45c2028a175b7a60ab11d0e7032cc84916ce2c930d1fb59"
+    },
+    {
+      "path": "scripts/finalize_phase17_holdout.py",
+      "size_bytes": 25740,
+      "sha256": "860232676d96811ed8ac91e649a0f05d3fa927a1d59662fec6632c2c043ad534"
+    },
+    {
+      "path": "scripts/finalize_phase18_annual.py",
+      "size_bytes": 16670,
+      "sha256": "56996105094cf973e951b93ac46cfe07ef3771f430c959acadf8846cf1108ea3"
+    },
+    {
+      "path": "scripts/finalize_phase18_continuation_alignment.py",
+      "size_bytes": 8290,
+      "sha256": "f44141364e42ae31e282ccfdde4d9d265fd50f765190fbdc07a4f16f203733ca"
+    },
+    {
+      "path": "scripts/finalize_phase18_continuation_reports.py",
+      "size_bytes": 14727,
+      "sha256": "1a2f39a2f20ee2df1444efc445e2cbdc8799fadb77a6611ba227e674565c8a60"
+    },
+    {
+      "path": "scripts/finalize_phase18_execution.py",
+      "size_bytes": 28758,
+      "sha256": "5e196d890e982ae6bb9c75e77ec13cf6c06a6a5a7204d05ceb8bc69fa79e34d4"
+    },
+    {
+      "path": "scripts/finalize_phase18_historical_canary.py",
+      "size_bytes": 19428,
+      "sha256": "02a2855a6ddc112c2969e88890b82bb19878403fe585f1504283bc08265a06b3"
+    },
+    {
+      "path": "scripts/finalize_phase18_representative_qa_pilot.py",
+      "size_bytes": 29911,
+      "sha256": "6a641c21ac21de0ceecc1c7286321a8d6a25243cff091ef09a7f6d45f8ba496d"
+    },
+    {
+      "path": "scripts/finalize_phase18_scaleup_resume.py",
+      "size_bytes": 12487,
+      "sha256": "8f90b878e51391d3638850219297db7c6d2b3bf1a606ac048f2b11595f24e2c5"
+    },
+    {
+      "path": "scripts/finalize_phase18_scaleup_status.py",
+      "size_bytes": 12479,
+      "sha256": "0cce394a8e8d08858c72ea89d854dc8b4f0c8cde46b1689b15e7687fee4237c7"
+    },
+    {
+      "path": "scripts/finalize_phase18_source_forensic.py",
+      "size_bytes": 26554,
+      "sha256": "ee6cc8c9535036808af31cc4c786ce88244507925d356f93c2dde887769a757d"
+    },
+    {
+      "path": "scripts/finalize_remote_sample_evidence.py",
+      "size_bytes": 5452,
+      "sha256": "88b7b8654d9b278ea52593cbbe1f262281e52c13df344b1842c55667716b4c26"
+    },
+    {
+      "path": "scripts/fix_landcover_review_coordinates.py",
+      "size_bytes": 1117,
+      "sha256": "c28903338512aff680d1f347ecbac3c32ec09e6c78f59898fcf97225081e3747"
+    },
+    {
+      "path": "scripts/inspect_phase18_annual_remote.py",
+      "size_bytes": 2163,
+      "sha256": "6ef41f61ecba3e3c64a1a8b2fa06d94a6143aed7b6efe1e4b7f41d8c1ce76e13"
+    },
+    {
+      "path": "scripts/landcover_review_app.py",
+      "size_bytes": 20901,
+      "sha256": "e2086e05448ea1832226a9209b2b5dd56e628b4c84c3b999b336d81ca6036d18"
+    },
+    {
+      "path": "scripts/manage_ee_sample_exports.py",
+      "size_bytes": 8781,
+      "sha256": "d171efb30db9d180fae0b66266abc23ed0a51443c02fa3b031965b29f41ede39"
+    },
+    {
+      "path": "scripts/manage_phase11_tranche.py",
+      "size_bytes": 8674,
+      "sha256": "6a1369f8dfeeff52aa832ee9ccc6426d7ad6f0701f3d8ced14461d8077df0be5"
+    },
+    {
+      "path": "scripts/manage_phase12_core_wave.py",
+      "size_bytes": 4913,
+      "sha256": "4a84ec3e27c8d14198fe990f977647834a0d9a52e73d12b25c0b75c0bc63d0c2"
+    },
+    {
+      "path": "scripts/manage_phase12_temporal.py",
+      "size_bytes": 11377,
+      "sha256": "56b276133ebfac2f9703b64ad5cbacb892fe8b7820f2d7bdf37c60e60d056473"
+    },
+    {
+      "path": "scripts/manage_phase13_full_city.py",
+      "size_bytes": 25572,
+      "sha256": "3a8f71461d41de79ec63373f6954c655aa694a8730120a8cd5c5588ca0edb212"
+    },
+    {
+      "path": "scripts/manage_phase13_static.py",
+      "size_bytes": 15909,
+      "sha256": "9c266d82ed71b9e75938c130deeb3922d4680bb70e6fe871a6bb7f0eac8c8612"
+    },
+    {
+      "path": "scripts/measure_phase17_holdout_analysis.py",
+      "size_bytes": 2185,
+      "sha256": "a9c2078d5adeec0226ffd939c5cea287b5b27c4bed07875a196186fd96343c88"
+    },
+    {
+      "path": "scripts/monitor_phase18_annual.ps1",
+      "size_bytes": 2583,
+      "sha256": "455410e06afa65b85b2291b57cb3db8bf6e6d5d26e109caba0d61875299bdbed"
+    },
+    {
+      "path": "scripts/monitor_phase18_historical_full.ps1",
+      "size_bytes": 34644,
+      "sha256": "e9b107f9426614f13dd158d366fdb855605af6b9c1dcab91a0e98a2a6d4053b0"
+    },
+    {
+      "path": "scripts/monitoring_dashboard.py",
+      "size_bytes": 10598,
+      "sha256": "998475cb5d0cc16a3d2a70c243e4ededd5fb8836fccb72a09a3ffe0b4f713388"
+    },
+    {
+      "path": "scripts/package_phase18_annual_audit.py",
+      "size_bytes": 41022,
+      "sha256": "3c6703cfa090ad43ce990f010862589d44397f58afba5cc407d37267b2a70be1"
+    },
+    {
+      "path": "scripts/package_phase18_historical_canary.py",
+      "size_bytes": 3743,
+      "sha256": "8560a6b46fec2dfc9cda31c46ecb248c2154a52acb992b6efae789921444df77"
+    },
+    {
+      "path": "scripts/package_phase18_historical_full_partial.py",
+      "size_bytes": 3169,
+      "sha256": "edc716f9b2dd88ab64f709a07bc623f1fe335f844202bfce7dd13bf588d79f10"
+    },
+    {
+      "path": "scripts/package_phase18_representative_qa_pilot.py",
+      "size_bytes": 5661,
+      "sha256": "c76db1cea9ae1eec830b31f1dc7f7bfb8e8d047451e1818b1597086bf084a256"
+    },
+    {
+      "path": "scripts/package_webgis_public_release.ps1",
+      "size_bytes": 2962,
+      "sha256": "5d609fa39cf66d1cd0e345cb4c8f783d5fb987f0e3a5c2734d726de16d558291"
+    },
+    {
+      "path": "scripts/phase18_historical_storage_policy.ps1",
+      "size_bytes": 6078,
+      "sha256": "f0ae71d1f45f738324f720441b3473ea51343209a640f29881f22cc02ceeca6c"
+    },
+    {
+      "path": "scripts/phase18_s1_s2_optimized.py",
+      "size_bytes": 6133,
+      "sha256": "89df3f8960dfcd08d4c240fb64ae9121fdef834406dff8420651c705cd808cd3"
+    },
+    {
+      "path": "scripts/prepare_landcover_independent_review.py",
+      "size_bytes": 2145,
+      "sha256": "df1beaa93f0637e44f2c8f263d69ab6318f205aabc374698903beb153a0c24dd"
+    },
+    {
+      "path": "scripts/prepare_phase13_landcover_review.py",
+      "size_bytes": 6208,
+      "sha256": "036cbc6707485de39be678f96c792204073ffae38c882b8d20699a3809f3577e"
+    },
+    {
+      "path": "scripts/prepare_phase14_data.py",
+      "size_bytes": 96536,
+      "sha256": "567ecc911faf2761851c6329fd05d41bc70dc4ec421a3561ddba3759256effe6"
+    },
+    {
+      "path": "scripts/prepare_phase17_final_reconciliation.py",
+      "size_bytes": 28431,
+      "sha256": "46b36013b712b30be3aa149bd4c885f1592c3b9308f51e97828adfa55cac5178"
+    },
+    {
+      "path": "scripts/prepare_phase17_holdout_freeze.py",
+      "size_bytes": 15798,
+      "sha256": "91cebbae1ba6e5adc15ce3cff72063d4e47aa4d1488599540766aa284086ce20"
+    },
+    {
+      "path": "scripts/prepare_phase17_targeted_qa_recovery.py",
+      "size_bytes": 32589,
+      "sha256": "491589d5ba445b9337b9b90bf20e59060b3d203eccf7fbf7230c0c85476ee76b"
+    },
+    {
+      "path": "scripts/prepare_phase18_annual_model_a.py",
+      "size_bytes": 14725,
+      "sha256": "bb2bc3358e880fb08073e616b821f5ba123fa46ace6c1364a47677aa9629c140"
+    },
+    {
+      "path": "scripts/prepare_phase18_annual.py",
+      "size_bytes": 11357,
+      "sha256": "193b3ec40f1f73e3499509a36348de484c8ec3397f325e3ed0309c6d3a717a2e"
+    },
+    {
+      "path": "scripts/prepare_phase18_continuation.py",
+      "size_bytes": 16240,
+      "sha256": "7ad860416e41252de9b86a85719b7eb1a03589d17193bd851c38c2ce4a439ea8"
+    },
+    {
+      "path": "scripts/prepare_phase18_final_qa.py",
+      "size_bytes": 41570,
+      "sha256": "3405bc722fad0f3d6b18e29dbdb67802ea98bcecfbb8a85eda225aeac7ad0918"
+    },
+    {
+      "path": "scripts/prepare_phase18_full_city_scaleup.py",
+      "size_bytes": 9594,
+      "sha256": "8f1d26f8228d68df80bda855fc9a2292f8c3309fc8a64fe5448db5c2f27ad913"
+    },
+    {
+      "path": "scripts/prepare_phase18_historical_canary.py",
+      "size_bytes": 17218,
+      "sha256": "49d5f54b09cb2a1229672b2e763329b162f8ead2cafb9112fc5de494cca1d204"
+    },
+    {
+      "path": "scripts/prepare_phase18_historical_full.py",
+      "size_bytes": 12600,
+      "sha256": "d73aa16552a405afafa415ccbb52782df0488614e585a52dbdc9f197536f97a2"
+    },
+    {
+      "path": "scripts/prepare_phase18_historical_roadmap.py",
+      "size_bytes": 10426,
+      "sha256": "3762b00e1ca9cc62d1af664572c355beaf0ae03d3f27c7736d0af8b694f71b4d"
+    },
+    {
+      "path": "scripts/prepare_phase18_historical_stage2_authorization.py",
+      "size_bytes": 6137,
+      "sha256": "55f9f6c8c804fc27df90c8c16e0e38005250f66075048b9611449e6158c622ae"
+    },
+    {
+      "path": "scripts/prepare_phase18_historical_stage3_authorization.py",
+      "size_bytes": 12551,
+      "sha256": "dd29ac7a98ded1019fa66141269836159ea357448a9538d33f7a7bd42478c65c"
+    },
+    {
+      "path": "scripts/prepare_phase18_reconstruction_research.py",
+      "size_bytes": 12767,
+      "sha256": "cdf934cd627bf6c80eb326ee5172bb266b5f166f0205e9575f46f1b509042633"
+    },
+    {
+      "path": "scripts/prepare_phase18.py",
+      "size_bytes": 53912,
+      "sha256": "9a1c23dbeaef6cbd208711f656311bc19b8f26ee515827b675a8e15259eba337"
+    },
+    {
+      "path": "scripts/prepare_reference_imagery.py",
+      "size_bytes": 5378,
+      "sha256": "89384a0e401cedd36d84358d1b8f98f6ab31dae8df29f2ded77ce3cebd9cb140"
+    },
+    {
+      "path": "scripts/probe_con_dao_era5.py",
+      "size_bytes": 899,
+      "sha256": "f0f1396a5182fa461b43da81d3a75b0f7c3d8253593b34505c44b98f89fb32b2"
+    },
+    {
+      "path": "scripts/probe_earth_engine_sources.py",
+      "size_bytes": 3183,
+      "sha256": "74e69f9b69200a34c2b33840f7049062e79a9ff5e05cfd9828c516aab760fedd"
+    },
+    {
+      "path": "scripts/probe_phase13_2026_holdout.py",
+      "size_bytes": 3652,
+      "sha256": "751b1330c15aeb59178c6fc3798edd203466286d406ed8a6a2836f21c0590cea"
+    },
+    {
+      "path": "scripts/probe_static_assets.py",
+      "size_bytes": 2033,
+      "sha256": "64585bcde577cc281aed2e39d41767d0856ab56de9608de67b933fd0c5739d96"
+    },
+    {
+      "path": "scripts/qc_phase11_tranche.py",
+      "size_bytes": 6641,
+      "sha256": "434500294a473a142afd3418d0e14d850260bc7b055a084c8d23355fba397a3a"
+    },
+    {
+      "path": "scripts/qc_phase12_core_wave.py",
+      "size_bytes": 4104,
+      "sha256": "f3dd7916cdfaecae47127fffd98dabb0ec05116ad94805fcf717ce4dab6c4787"
+    },
+    {
+      "path": "scripts/qc_remote_sample_exports.py",
+      "size_bytes": 9358,
+      "sha256": "aeb181826e9e94c04df5270dee3e58933c8753ae19c1a18d21b7a9ab2a5ef017"
+    },
+    {
+      "path": "scripts/reassign_regions_gadm.py",
+      "size_bytes": 5281,
+      "sha256": "66b61157218e5baadd3afc757e3da66c5d6ae0120c82fc614bf2c0addecc6158"
+    },
+    {
+      "path": "scripts/reconcile_phase11_task_metrics.py",
+      "size_bytes": 2457,
+      "sha256": "da04747c132dca826462fbe8be12499e72f6c436c8b0b9cb7313e4675a39bc68"
+    },
+    {
+      "path": "scripts/reconcile_phase18_historical_full.ps1",
+      "size_bytes": 420,
+      "sha256": "6ca9bbe21faa88188350eeb31e9def2e7c51c5f0143a49eac2978e52d49dc935"
+    },
+    {
+      "path": "scripts/record_failed_sample_attempt.py",
+      "size_bytes": 1276,
+      "sha256": "61725538f281864ae1450edeab2d910dbba15776a8cfcd24c3154ad50b8e0d3d"
+    },
+    {
+      "path": "scripts/record_phase11_geometry_failures.py",
+      "size_bytes": 1407,
+      "sha256": "c6094408bf91aacf9ac574cb394089b4509e9096110dda099d4e53d87c2e06d5"
+    },
+    {
+      "path": "scripts/record_phase11_island_failures.py",
+      "size_bytes": 1321,
+      "sha256": "8fcb1f8c719e6d27409dd82da0b8ae7eee6d0ce37061c564ddf0137b9c3a1706"
+    },
+    {
+      "path": "scripts/recover_duplicate_sample_submission.py",
+      "size_bytes": 2209,
+      "sha256": "e73a5a6de4261a2a9e1c9da28957f55194964386b6c0b7880d2ef6bfb67d0c6d"
+    },
+    {
+      "path": "scripts/recover_phase18_annual_validated_asset_collision.py",
+      "size_bytes": 7582,
+      "sha256": "dd9e1ad43721a0dabf4743f9112442d75e0fab7f863b86e41accac50901f70d4"
+    },
+    {
+      "path": "scripts/recover_phase18_stage2_prestart_intent.py",
+      "size_bytes": 5412,
+      "sha256": "2850ea53c8c94fadbb1939011640e9a299ba1f1af411a9ad7d419c5a15507b8c"
+    },
+    {
+      "path": "scripts/recover_sample_task_id.py",
+      "size_bytes": 1420,
+      "sha256": "a713949d50fffa7b4f2c1e59ab57c293137c4ab32ab1624fa54baabc366adb9c"
+    },
+    {
+      "path": "scripts/refresh_phase18_stage3_noncommercial_quota.py",
+      "size_bytes": 7291,
+      "sha256": "8758e2f0700c8397d366d0f61a3af7723f198ac695a5139dd475ab64b30d3387"
+    },
+    {
+      "path": "scripts/reorder_sample_queue.py",
+      "size_bytes": 797,
+      "sha256": "13da8c9a58650d3987e10f84c671f2110a8625a20f9cbafba143c27624977f53"
+    },
+    {
+      "path": "scripts/report_phase18_execution.py",
+      "size_bytes": 15064,
+      "sha256": "08fc033a05c162ce5fb4e24a66439e8e1f50a21c3e84d136e3545659a821474b"
+    },
+    {
+      "path": "scripts/resume_phase17_gee_pilot.py",
+      "size_bytes": 29324,
+      "sha256": "9a37f5fd0dab2f4ebec5ad869f05d9ac808dcfdf529d7f76cb275cda3ccbd5b2"
+    },
+    {
+      "path": "scripts/retry_sample_task.py",
+      "size_bytes": 2473,
+      "sha256": "ac0f08c4c06d0c2ea38dcdc4f3ff3f3ae960bb7d5e4c78074f14b8621999c6b7"
+    },
+    {
+      "path": "scripts/run_ee_sample_batch.py",
+      "size_bytes": 8024,
+      "sha256": "51af068c6e58e9fc0490f6ee75e99045e9fad32687f8b0c115e22deb8b1b2aa9"
+    },
+    {
+      "path": "scripts/run_phase10_sample.py",
+      "size_bytes": 3106,
+      "sha256": "27c7c8e96400b6937e90541efcb4b57c8a3da9bacabb8f8990c5a9991d1f2ad5"
+    },
+    {
+      "path": "scripts/run_phase10_source_probe.py",
+      "size_bytes": 4037,
+      "sha256": "495b2f34bdc41ed695888bcb9c86ba2a130f29b82d58d9394d2dd3cc70ae9516"
+    },
+    {
+      "path": "scripts/run_phase11_static_tranche_final.py",
+      "size_bytes": 653,
+      "sha256": "f9e64c602f546e4ad4476978566656837798905f43801dfabc342a46436a5023"
+    },
+    {
+      "path": "scripts/run_phase11_static_tranche.py",
+      "size_bytes": 469,
+      "sha256": "9e9f81b90b43750a41e4231d46c5f9b67046f934f2cfcf581c007cf1e373307d"
+    },
+    {
+      "path": "scripts/run_phase11_tranche_manager_safe.py",
+      "size_bytes": 253,
+      "sha256": "514b707a63554910a382be4a25894e9e7a745b1f29b98796925214fd33504410"
+    },
+    {
+      "path": "scripts/run_phase11_tranche_manager.py",
+      "size_bytes": 320,
+      "sha256": "e222e08293baaabf06d5b51cc70b6f6842869eca57432a553c1863e3509a0839"
+    },
+    {
+      "path": "scripts/run_phase11_tranche_qc.py",
+      "size_bytes": 399,
+      "sha256": "ee9617a71522875697784cab1c7a15712bcd2ae8b2aa7e4afbd52b00509c0980"
+    },
+    {
+      "path": "scripts/run_phase15_model_a.py",
+      "size_bytes": 63911,
+      "sha256": "747f8efacdf45ef453f9885923cfdb3727b8b7de8523ada210086278cb349d1e"
+    },
+    {
+      "path": "scripts/run_phase16_model_a.py",
+      "size_bytes": 41300,
+      "sha256": "53c078acfcff6e005c23df88090ecebd69d35a42ed42ccb3c7b6a98b8a3c4ec8"
+    },
+    {
+      "path": "scripts/run_phase17_controlled_pilot_modeling.py",
+      "size_bytes": 28135,
+      "sha256": "15ea52e7c0677aa294eaa3f56f30d9226552d67f49dec6af158886eac2c2a3cb"
+    },
+    {
+      "path": "scripts/run_phase17_data_recovery.py",
+      "size_bytes": 44389,
+      "sha256": "881cb48f9d0d6c8d56357bcb56bf1cf5f37bad581cacd89305bf1b09e5bd7ba7"
+    },
+    {
+      "path": "scripts/run_phase17_holdout_predictors.py",
+      "size_bytes": 16645,
+      "sha256": "6c0f1ebd6670c31bc78ea55255379f5cd4b5891db419f32374161735ea0fc6d3"
+    },
+    {
+      "path": "scripts/run_phase17_supplemental_gee.py",
+      "size_bytes": 44117,
+      "sha256": "57a0a1ff9371545832a095a9966471820684a077d1bf88e74fe5d2b54895e303"
+    },
+    {
+      "path": "scripts/run_phase18_annual_model_a.py",
+      "size_bytes": 49505,
+      "sha256": "6a7f6cecdb088f0b1d925067c2b1cc4e899aac1686e4ef97453ec195490cb48a"
+    },
+    {
+      "path": "scripts/run_phase18_annual.py",
+      "size_bytes": 43858,
+      "sha256": "e1742233658ffef5fde75b8a73bb2e13c8d8526a568c86d0736c7427f2b16418"
+    },
+    {
+      "path": "scripts/run_phase18_continuation.py",
+      "size_bytes": 26798,
+      "sha256": "313af929af4e140711ffb703c33e165f6f8e13fdb89eac4822d75e605fb132bf"
+    },
+    {
+      "path": "scripts/run_phase18_controlled.py",
+      "size_bytes": 69195,
+      "sha256": "1a3868192bcbbea888001c94235947a47b27ca94ab87215c0a4568cea4cc87f9"
+    },
+    {
+      "path": "scripts/run_phase18_full_city_scaleup.py",
+      "size_bytes": 20278,
+      "sha256": "1e79516266bf3b866fd6fe8cadb3d38b535d5f50199085327f3dafd0030807eb"
+    },
+    {
+      "path": "scripts/run_phase18_historical_canary.py",
+      "size_bytes": 33249,
+      "sha256": "b06fe818c6be5a3124dfe01259644301f48128068f170d4c77a27d0c04ac9fce"
+    },
+    {
+      "path": "scripts/run_phase18_historical_full.py",
+      "size_bytes": 168303,
+      "sha256": "74e1618df791b60ec1f754fb5f766b9d011e48504adacd779514055bccdec57c"
+    },
+    {
+      "path": "scripts/run_phase18_model_a_research.py",
+      "size_bytes": 26200,
+      "sha256": "5027ed371912ed271b3b9ff4c362f8fae7b5c76613e574491cf6a510ed9faac3"
+    },
+    {
+      "path": "scripts/run_phase18_model_b_research.py",
+      "size_bytes": 9498,
+      "sha256": "2822b32f431dafcdf1871e5889881cbf1f1edfa89c8ce946257cc73cf0553476"
+    },
+    {
+      "path": "scripts/run_phase18_representative_qa_pilot.py",
+      "size_bytes": 26809,
+      "sha256": "7e95063279fcfc35a367ccd601c14f9e9b8359800d0439dce1f88611ec6e794f"
+    },
+    {
+      "path": "scripts/run_phase18_scaleup_resume.py",
+      "size_bytes": 21588,
+      "sha256": "fd89898e65543629904be18e8fea934bfd1d6793bc5d35d30f0f444eb1c84e8f"
+    },
+    {
+      "path": "scripts/run_phase18_scene_aligned_modeling.py",
+      "size_bytes": 17467,
+      "sha256": "723ff48705ff3745b96605fad6b693dbce13569fe90330ac49b2465f1703ca9e"
+    },
+    {
+      "path": "scripts/run_phase18_source_forensic.py",
+      "size_bytes": 23896,
+      "sha256": "9db222e235db54c5574ecb61248914c7771ed689c11738f5b9629eeaac0dc052"
+    },
+    {
+      "path": "scripts/run_phase18_stage3_acceleration_pilot.py",
+      "size_bytes": 50784,
+      "sha256": "14900566010f07cfbd95a648b56756d27f76c2ba5fc6eefb82a9f8704f95014c"
+    },
+    {
+      "path": "scripts/run_phase18_stage3_lineage_pilot.py",
+      "size_bytes": 37338,
+      "sha256": "a2543d809778f6378990056c30403a6f982944f22c5f3bd851ff69ce93251eb6"
+    },
+    {
+      "path": "scripts/run_remote_sample_qc_v2.py",
+      "size_bytes": 730,
+      "sha256": "8006de2e409e774a025aeaae87a3b60231df60f252afb86974c7f5c59ba44301"
+    },
+    {
+      "path": "scripts/run_remote_sample_qc_v3.py",
+      "size_bytes": 1975,
+      "sha256": "5488dc9d303577981e1127a772ad31aeedbae5ca0ecdb006d23f73297d79cb9a"
+    },
+    {
+      "path": "scripts/run_remote_sample_qc_v4.py",
+      "size_bytes": 1498,
+      "sha256": "cf0ae82a0431afe3e7c85f6e578cfadab64d3432159cdd6d2554d8bf35960acb"
+    },
+    {
+      "path": "scripts/run_remote_sample_qc.py",
+      "size_bytes": 683,
+      "sha256": "944446663664d82d537e5a34530a2a1960ab0cf1d920281e7221af602e2f547b"
+    },
+    {
+      "path": "scripts/set_urbancool_e_drive_env.ps1",
+      "size_bytes": 2523,
+      "sha256": "3ccf66167347fe37eb21016f827bba8360c79123f2d51a6854df598940496a29"
+    },
+    {
+      "path": "scripts/smoke_test_vercel_review.py",
+      "size_bytes": 4676,
+      "sha256": "cfd4fb21c50df3fbcea0f2529331b6ede6e7e2bdb18d4ea09b919ced2938b21a"
+    },
+    {
+      "path": "scripts/start_phase18_annual_runner.ps1",
+      "size_bytes": 10169,
+      "sha256": "2119f2d8e8f613e70876b7bcc3aafa1b69f65a569654da6eabe68a90c53e2412"
+    },
+    {
+      "path": "scripts/start_phase18_annual_watcher.ps1",
+      "size_bytes": 8732,
+      "sha256": "3ee0030370f79369e97cdf5eae7cee31c3399466b9099f30add4462c78d0e40e"
+    },
+    {
+      "path": "scripts/start_phase18_historical_full_runner.ps1",
+      "size_bytes": 35801,
+      "sha256": "002ff0fd0fcd75a707360875a5033815d83fdeed934f8014fb2b47a2dae236be"
+    },
+    {
+      "path": "scripts/train_forecasting.py",
+      "size_bytes": 1068,
+      "sha256": "3afa70394a600e03b0cf4b2d87d626039d12eeae81f8bd1cb78725592ef90747"
+    },
+    {
+      "path": "scripts/update_phase17_final_reports.py",
+      "size_bytes": 16129,
+      "sha256": "b04163589d87d20b94e259fbbdae807119c1362c0c79359dd1833f5bf78594e3"
+    },
+    {
+      "path": "scripts/urbancool.py",
+      "size_bytes": 971,
+      "sha256": "ddd40902e2b0d19cef72f94ce1cd76134e5720d42f0a280b46ef6fed7703f14e"
+    },
+    {
+      "path": "scripts/validate_codex_unresolved_outputs.py",
+      "size_bytes": 5261,
+      "sha256": "5adcfe94acea8fa6d135680e8d89bfba172e42ec217024cb09634aa0e6be459d"
+    },
+    {
+      "path": "scripts/validate_phase10_sample.py",
+      "size_bytes": 3942,
+      "sha256": "efaa13413e32122cb48affbad5ff203a2c55fa35a96957c4c23559347855cdee"
+    },
+    {
+      "path": "scripts/validate_phase16_model_a.py",
+      "size_bytes": 5447,
+      "sha256": "a84f2a69f136d66570eed36e55ef2e9e948658f70642dd759ce38927b6de40a2"
+    },
+    {
+      "path": "scripts/validate_phase17_final_reconciliation.py",
+      "size_bytes": 10745,
+      "sha256": "82ffb714fa30d28e08ce33aba3b8fda306a5b1804b9dc121dacdffbf963aad7e"
+    },
+    {
+      "path": "scripts/validate_phase17_holdout.py",
+      "size_bytes": 15837,
+      "sha256": "01bbaa246b438fb612594d20f96e794e1e7dad6cac2817b2ab1228c5fcd7d76d"
+    },
+    {
+      "path": "scripts/validate_phase17_supplemental.py",
+      "size_bytes": 19097,
+      "sha256": "d27ab65c0bf635227fc50ad346b5ab9033345e3eb12213a65dc370b7f4470b4e"
+    },
+    {
+      "path": "scripts/validate_phase18_annual.py",
+      "size_bytes": 36477,
+      "sha256": "2565f14a107ee6f2f9919eefd5361f6e29762d21c52df1e678f59bd7af7d093a"
+    },
+    {
+      "path": "scripts/validate_phase18_continuation.py",
+      "size_bytes": 9517,
+      "sha256": "69481d901ac88a6611e94f54d58413b17b3cbe23808788cbeb3db215a7698b29"
+    },
+    {
+      "path": "scripts/validate_phase18_execution.py",
+      "size_bytes": 9676,
+      "sha256": "cbf9a5c0137d767d6744942b87515e1ce2a7c4b76bf51fd949c3da13dc81227f"
+    },
+    {
+      "path": "scripts/validate_phase18_feature_readiness.py",
+      "size_bytes": 6894,
+      "sha256": "35e48ac502ae2516ff42d33334fef0a18c58da41292271bd51bb91dac92ab149"
+    },
+    {
+      "path": "scripts/validate_phase18_historical_canary.py",
+      "size_bytes": 9654,
+      "sha256": "3f7145a6eb54a7047ab07147db51d325cee336543519baa35ffa7acaec9efc85"
+    },
+    {
+      "path": "scripts/validate_phase18_historical_full.py",
+      "size_bytes": 7231,
+      "sha256": "92899a26750473f9586b9db2c857fc70ae63786d25002c0507ee1e23dff9053f"
+    },
+    {
+      "path": "scripts/validate_phase18_parallel_development.py",
+      "size_bytes": 10845,
+      "sha256": "c746edf5681fc3420bfb68fea99cc4127409648a3a1f98c33a23db312f02579f"
+    },
+    {
+      "path": "scripts/validate_phase18_scaleup_resume.py",
+      "size_bytes": 13080,
+      "sha256": "81d093c3c1deddd8475c66aec2a89b2f4a6c64f335a468d9be8f97c92e87ffa7"
+    },
+    {
+      "path": "scripts/validate_phase18_scaleup.py",
+      "size_bytes": 10023,
+      "sha256": "4848048580762eb1948ac03defa80a792b9abff595ad4f5169e7c2734540646d"
+    },
+    {
+      "path": "scripts/validate_phase18_scientific_sensitivity.py",
+      "size_bytes": 6479,
+      "sha256": "bfdf5a27bd3ea42dbec741ec9a4d9faaad3ca31015710ba762f4ce0b91279a06"
+    },
+    {
+      "path": "scripts/validate_phase18_stage3_acceleration_pilot.py",
+      "size_bytes": 7685,
+      "sha256": "1f97ee09ac7344876362a83bf816094075d0baa585a460835d71d89d71342732"
+    },
+    {
+      "path": "scripts/validate_phase18_stage3_lineage_pilot.py",
+      "size_bytes": 4057,
+      "sha256": "940c875c4b892d0902b4383363178e9c578a8e8702f0104abd3205af0bb22d19"
+    },
+    {
+      "path": "scripts/validate_phase18.py",
+      "size_bytes": 16441,
+      "sha256": "8db2c67e6e8a77095d3bf62521a8a6e04d879ccf044c43b4148867615e25c6ab"
+    },
+    {
+      "path": "scripts/validate_projected_grid_adapter_v2.py",
+      "size_bytes": 1593,
+      "sha256": "2f85c31076ae247744e31b60394cc492c3cbd2df121e5bce3e7254bc3440cdc2"
+    },
+    {
+      "path": "scripts/validate_projected_grid_adapter.py",
+      "size_bytes": 1466,
+      "sha256": "a2e74fbe662dc8e9ec85de30162aa78666aa88276e06e611fa745a13b60689e7"
+    },
+    {
+      "path": "scripts/validate_projected_grid_interior.py",
+      "size_bytes": 1653,
+      "sha256": "4f7843ee921e770753f8d49ed8fac9d3727635ca21830c172e6c9f26e1e08f47"
+    },
+    {
+      "path": "scripts/verify_phase10_canonical.py",
+      "size_bytes": 1051,
+      "sha256": "3a6a22002153b2a9c6a2ff3ddb2857796b3d152f143b028ca2e8e0170940289d"
+    },
+    {
+      "path": "scripts/verify_phase18_historical_cloud_quota.py",
+      "size_bytes": 26350,
+      "sha256": "8d7843a905eb2f8a1861095292e3f40e619cf438e6c86de4fa73758a27a613de"
+    },
+    {
+      "path": "scripts/verify_public_snapshot.py",
+      "size_bytes": 5721,
+      "sha256": "7f0024ff7ecd54a3c617dabaf5bb927a05a7d1d09ff02925a0e1b32208e7ee8f"
+    },
+    {
+      "path": "scripts/watch_phase18_historical_storage.ps1",
+      "size_bytes": 6686,
+      "sha256": "443fdc2f1d290b577497e0bbd49a48feea1dda9951722c85e421d2cd8b69aa31"
+    },
+    {
+      "path": "scripts/write_phase12_provenance.py",
+      "size_bytes": 3115,
+      "sha256": "2e0b4b09915e07bc64fecd67054eda3ab13741882717467b96ab7b6118daefd5"
+    },
+    {
+      "path": "scripts/write_phase13_recovery_reports.py",
+      "size_bytes": 13986,
+      "sha256": "f36438aa347b7a7edcec6e16d1a51cc06d1e250c6a29afacb79b797a0fb0c253"
+    },
+    {
+      "path": "scripts/write_phase13_report.py",
+      "size_bytes": 6441,
+      "sha256": "7138973d05e57bafe9a993b9bfd9de217a3771a4c8452db93e57ccf49de702b4"
+    },
+    {
+      "path": "SECURITY.md",
+      "size_bytes": 720,
+      "sha256": "e2a80fedb5f137783a1cb486c3a9fc7510ee1b4f94bf77ed128171062246afcb"
+    },
+    {
+      "path": "src/__init__.py",
+      "size_bytes": 36,
+      "sha256": "051ca4eb6d846c8c4204ae16b396b9f2bba89f989c278f014d0a58eae04fb2cc"
+    },
+    {
+      "path": "src/data/__init__.py",
+      "size_bytes": 35,
+      "sha256": "ed67f616178e9c4f637ef35720a2121d25943ecbf68a7c772549791907f744e0"
+    },
+    {
+      "path": "src/data/atomic_parquet.py",
+      "size_bytes": 3804,
+      "sha256": "e303c8488734a236116edd423671ab2b5ae28f5c397c17f5e1696b8948a76f95"
+    },
+    {
+      "path": "src/data/earth_engine_client.py",
+      "size_bytes": 1195,
+      "sha256": "2e520c6069b9f2db400779edd3cefd944c416d6cf0aedc50c3738de02dc7f0b3"
+    },
+    {
+      "path": "src/data/ee_batch_features.py",
+      "size_bytes": 5620,
+      "sha256": "3d22b311e4794b6f8b9ffc116e93ab907a9cd89734d43d8c199378e59865b6d3"
+    },
+    {
+      "path": "src/data/osm_roads.py",
+      "size_bytes": 2501,
+      "sha256": "e5a17094b6a9f8c6c07629c67f719a8d572986243c4d0c95d948966922d8f0c7"
+    },
+    {
+      "path": "src/data/phase10_components.py",
+      "size_bytes": 10531,
+      "sha256": "44ef878d3ddece31a3624668776632ec2893073132dccc54cb91316470761f23"
+    },
+    {
+      "path": "src/data/phase10_features.py",
+      "size_bytes": 4218,
+      "sha256": "2a7a3082bf3b9c503f1e3da80ac93a05abc0c7eb2ba499e61a7a6cf6f48f66f5"
+    },
+    {
+      "path": "src/data/phase11_export_safe.py",
+      "size_bytes": 736,
+      "sha256": "496e5db22bcc6013e19a6862d28e35e3fb7439d0ca4a05af71f06ba4f3292303"
+    },
+    {
+      "path": "src/data/phase11_export.py",
+      "size_bytes": 853,
+      "sha256": "872bcfd8bff005122f4638eb7c89752e331d01c7f8e8cb9649877a84e23e920d"
+    },
+    {
+      "path": "src/data/phase11_features.py",
+      "size_bytes": 4166,
+      "sha256": "d9d5aed640a1b43317f092cfa5c5f8c3b86abc531f01381b713792811c28d56d"
+    },
+    {
+      "path": "src/data/phase12_task_control.py",
+      "size_bytes": 6185,
+      "sha256": "7ede08ca0cf3fac0cc8740dda10bbcc164bed9070ac24a648527d1090704ed69"
+    },
+    {
+      "path": "src/data/phase13_scheduler.py",
+      "size_bytes": 5292,
+      "sha256": "e516b6d5aceb56ae5a76e6fed2e22f73369fcc092a2024852be574ae9a28120b"
+    },
+    {
+      "path": "src/data/phase17_qa_recovery.py",
+      "size_bytes": 12787,
+      "sha256": "44fb7ffb3cd369e0559f4aeeca2846439606b9a0a0e349c35ba5c26207f9e112"
+    },
+    {
+      "path": "src/data/task_manifest.py",
+      "size_bytes": 1140,
+      "sha256": "902a0cbecd178db4cd09dc92f76c77ef65828f7a4af2eb3499accc30554ef05e"
+    },
+    {
+      "path": "src/evaluation/__init__.py",
+      "size_bytes": 49,
+      "sha256": "39579fda277b42e673edaa801a65b55c5aea8cc8ff8154002feb0cc3dbd26d8e"
+    },
+    {
+      "path": "src/evaluation/protection.py",
+      "size_bytes": 2301,
+      "sha256": "f4cc581c149242b206d80cb19d47cb7f9a9e3045786d15898c6a7bdad2a3d1dc"
+    },
+    {
+      "path": "src/features/__init__.py",
+      "size_bytes": 28,
+      "sha256": "4e23744095ba0acfaa3dc5c89bccbcdc5240c1726ee7e558e0e7ebdfcbdeeb6c"
+    },
+    {
+      "path": "src/features/forecasting.py",
+      "size_bytes": 2987,
+      "sha256": "bae5f084294412977425f160646c83f085355f1fd2f0544518334731a9c717b4"
+    },
+    {
+      "path": "src/models/__init__.py",
+      "size_bytes": 24,
+      "sha256": "be5c706e8e2951709861c55edd42b1b283b035c95edc65e3b86112b6aa38566f"
+    },
+    {
+      "path": "src/models/forecasting/__init__.py",
+      "size_bytes": 38,
+      "sha256": "20b4e2743d69cc38fc84fdc5f35e979fbe7831547d9f07707744126d599dc69c"
+    },
+    {
+      "path": "src/models/forecasting/hotspot.py",
+      "size_bytes": 1250,
+      "sha256": "3afa9a9e053200d8e740c02c79d3ae71cee4f88f54fb453afb1eebdc330aafcc"
+    },
+    {
+      "path": "src/models/forecasting/train.py",
+      "size_bytes": 3772,
+      "sha256": "18b83aa318fefa3354a44b27d8b5326bdeb9adf55d32a78c7a88b2aedcb76149"
+    },
+    {
+      "path": "src/monitoring/__init__.py",
+      "size_bytes": 37,
+      "sha256": "83e7c412c02a68cbebf13f38b8b90e5135c28aba2ccbd1d4513183278bc1838f"
+    },
+    {
+      "path": "src/monitoring/snapshot.py",
+      "size_bytes": 5654,
+      "sha256": "b9b9978daed91e284112fa8d79659adb33938f90a456ffe8c5d5b4011427a2e4"
+    },
+    {
+      "path": "src/parallel_development/__init__.py",
+      "size_bytes": 715,
+      "sha256": "dc356a8cd7a983ae94641930675edcf1ebc39297ce6e26ee08d2e7a73f6de142"
+    },
+    {
+      "path": "src/parallel_development/annual_adapter.py",
+      "size_bytes": 6833,
+      "sha256": "37ee53763d283c99592c1ca1c4c0902dc0d7b7912b0df5e6a5acaf56e4941e82"
+    },
+    {
+      "path": "src/parallel_development/asof.py",
+      "size_bytes": 4075,
+      "sha256": "d3e1a0f8f3c00eb4c09d8e16fdb11b2078d0330fbcdc38ae1cb649b86cb89c08"
+    },
+    {
+      "path": "src/parallel_development/hotspots.py",
+      "size_bytes": 5125,
+      "sha256": "3ec3f916fb91b92cc75211532b14536561e012833e346d0c80be5caaf6b2b9a3"
+    },
+    {
+      "path": "src/parallel_development/integration.py",
+      "size_bytes": 6395,
+      "sha256": "e42130b01fd86687740163e9a5a1968f4beb62c18f8f44d8874f1be6daa66778"
+    },
+    {
+      "path": "src/parallel_development/model_a.py",
+      "size_bytes": 2989,
+      "sha256": "2bc1b29cd1f9e337749294603c3614dad437602d68987d650d935c292ce9efa6"
+    },
+    {
+      "path": "src/validation/__init__.py",
+      "size_bytes": 41,
+      "sha256": "bbe113d56f92166849d1617bc8b55bf844edbf145d648c6bb964e1be5e6aae73"
+    },
+    {
+      "path": "src/validation/landcover_review.py",
+      "size_bytes": 15606,
+      "sha256": "f047ef68fe4d463e5d3ac9a8b5fb01fffcaab2419f04cae6198fe653691fdd43"
+    },
+    {
+      "path": "src/validation/reference_imagery.py",
+      "size_bytes": 21258,
+      "sha256": "c4dd1b38b38820a991ceda69fe6866854159af3c534664b6567f7f4455320b08"
+    },
+    {
+      "path": "tests/test_atomic_parquet_recovery.py",
+      "size_bytes": 3061,
+      "sha256": "6669098019fcd304b38292973a322edb4fa855b2c2ebd81ceb19029cf32bb169"
+    },
+    {
+      "path": "tests/test_ee_probe_definition.py",
+      "size_bytes": 440,
+      "sha256": "f47de8cf0c366d3f0551ee0f9e62624caad53bff696b3e35dd0324d1992d54af"
+    },
+    {
+      "path": "tests/test_forecast_hotspot.py",
+      "size_bytes": 1061,
+      "sha256": "58600bfb7d02ca078b71ebd7ecfccc432ba892cd214de8e0edcd3e2bbd6660ed"
+    },
+    {
+      "path": "tests/test_full_city_schema_registry.py",
+      "size_bytes": 992,
+      "sha256": "5fdaa273bb4abb96e0f8fed83021ad6b2d4d644029532c450362282f00ada33b"
+    },
+    {
+      "path": "tests/test_gate1_integrity.py",
+      "size_bytes": 1125,
+      "sha256": "f16d9573132d03a7a341f34b37e5b1673d61b1882258ac9bf36ab13d6fc3ba62"
+    },
+    {
+      "path": "tests/test_osm_roads.py",
+      "size_bytes": 805,
+      "sha256": "6992f25b7a9d8a7fc25e841ca39389f6425dac5bce3c2b7245289b9b412908c9"
+    },
+    {
+      "path": "tests/test_phase10_data_gate.py",
+      "size_bytes": 3536,
+      "sha256": "e8e7b1fb2ad2f0a7642f5e10282bf376049cafd2516fcf3266302d09f9f652ed"
+    },
+    {
+      "path": "tests/test_phase11_gates.py",
+      "size_bytes": 3532,
+      "sha256": "d7e77dc86ab7782690c4b65f75d7d2546207e34e756c3f5a28a39845f8eda668"
+    },
+    {
+      "path": "tests/test_phase12_dataset_gates.py",
+      "size_bytes": 5206,
+      "sha256": "bd8baa5e8e5d90c74f4fdd52d034c55342d05cf7b913f74dee9819b0d4ce555d"
+    },
+    {
+      "path": "tests/test_phase12_task_control.py",
+      "size_bytes": 2745,
+      "sha256": "d938e8e584824b8e628536776e72d82eb208024f76861b3887bcbd83cfa660a7"
+    },
+    {
+      "path": "tests/test_phase13_artifacts.py",
+      "size_bytes": 1691,
+      "sha256": "68c2e334f5a8db5eee53e4d8fa16fcf788a9186190662ea76085c342e10a046c"
+    },
+    {
+      "path": "tests/test_phase13_parallel_tools.py",
+      "size_bytes": 5618,
+      "sha256": "01ba30802ec68ba28b4f54d43288650bb7f9ae573855cdeda6084bd9d6e0bd15"
+    },
+    {
+      "path": "tests/test_phase13_scheduler.py",
+      "size_bytes": 2552,
+      "sha256": "6d67ad4adecb9d0ab33309ab12ada425967edc14847111a0e8086ec56b16a9d8"
+    },
+    {
+      "path": "tests/test_phase17_qa_recovery.py",
+      "size_bytes": 2338,
+      "sha256": "3434cdf40f1a918ced9474e09e4fdbfad68e9aa317f218a8044bb7d0cbd427db"
+    },
+    {
+      "path": "tests/test_phase18_annual_audit_package.py",
+      "size_bytes": 5942,
+      "sha256": "ddf7b9d022e3d15a5739d1d2ef18784401a5af942f33bd0075bbedd9963fd8c8"
+    },
+    {
+      "path": "tests/test_phase18_annual_guards.py",
+      "size_bytes": 6336,
+      "sha256": "24f31f49bc142c4e75eab62a4d5281dad361b2a26cf6250b2e3a0996ebf4fee2"
+    },
+    {
+      "path": "tests/test_phase18_annual_recovery.py",
+      "size_bytes": 19343,
+      "sha256": "2063184d8d7235a67f2fdeea56d6c7754470b06612f834c56dbb32ebf0c866a5"
+    },
+    {
+      "path": "tests/test_phase18_annual_scientific_correctness.py",
+      "size_bytes": 4347,
+      "sha256": "6fae0ab2d37d8d909bb1400128ef8038b7ba6cd6be80bc44f9f9bc79ca8bde13"
+    },
+    {
+      "path": "tests/test_phase18_feature_recovery.py",
+      "size_bytes": 5314,
+      "sha256": "d7271640be2ee8a8ca4732aa1ffa1b73cc220ca9024ccca9b2506111fa0afc17"
+    },
+    {
+      "path": "tests/test_phase18_final_qa_preparation.py",
+      "size_bytes": 3990,
+      "sha256": "9f71f512d1a46017b227f38e447b85ba5fb884b9f6c8366920e189e1aace0b2f"
+    },
+    {
+      "path": "tests/test_phase18_historical_canary.py",
+      "size_bytes": 7856,
+      "sha256": "1da9a8f6c0082cc874c5ae8889985f495a572ca9a1e12abdc43589d629e4430c"
+    },
+    {
+      "path": "tests/test_phase18_historical_full.py",
+      "size_bytes": 48059,
+      "sha256": "4b05f2f2fe455b99a28e4b258eb9130d28265ff4e48482006b4daacdd2344055"
+    },
+    {
+      "path": "tests/test_phase18_historical_storage_policy.ps1",
+      "size_bytes": 6668,
+      "sha256": "30498b10dabe9ba87bdfc3b066d881e080f75978378fadf34e48ac6225cd4531"
+    },
+    {
+      "path": "tests/test_phase18_historical_storage_policy.py",
+      "size_bytes": 5784,
+      "sha256": "4a54e26e869ec1796a6ac62ad34366393d23443d4693e0222006879a15bfa2a7"
+    },
+    {
+      "path": "tests/test_phase18_parallel_development.py",
+      "size_bytes": 5862,
+      "sha256": "f12f01d0c40793bca3f903f0a53b3f50f9353f3d03429781a4a6bf11f6a744af"
+    },
+    {
+      "path": "tests/test_phase18_parallel_end_to_end.py",
+      "size_bytes": 4508,
+      "sha256": "e6023d6a9c13468ed9545ca0bc54ae3ab1983abf5bdfca97b23fdf6046dd3c67"
+    },
+    {
+      "path": "tests/test_phase18_post_stage1_readiness.py",
+      "size_bytes": 1532,
+      "sha256": "c4831dc4d60ab3a379bb0c28d85cd2c8afe02b26ccd0d54d8d2c73b7e138e13f"
+    },
+    {
+      "path": "tests/test_phase18_post_stage2_audit.py",
+      "size_bytes": 2023,
+      "sha256": "d28754cc85aa50ea01233163546fc6665afac205d57812e826bf0ee848aef98a"
+    },
+    {
+      "path": "tests/test_phase18_reconstruction_leakage.py",
+      "size_bytes": 1878,
+      "sha256": "fbb15451999f90089387ddb243c670ea8ba0309df9332795fa820e5b6ad5d7c2"
+    },
+    {
+      "path": "tests/test_phase18_representative_qa_pilot_outputs.py",
+      "size_bytes": 3190,
+      "sha256": "ef5a08b53b91260edcab31fd6fa2ddd333e03d6c59fce393e4c657ec251da9bc"
+    },
+    {
+      "path": "tests/test_phase18_representative_qa_pilot.py",
+      "size_bytes": 3815,
+      "sha256": "809b2afcb43a7264f8e9ef7aa18f3700328cd8eca3f7d9fef1ff45caedc288d2"
+    },
+    {
+      "path": "tests/test_phase18_s1_s2_optimization.py",
+      "size_bytes": 1642,
+      "sha256": "060a718955a9d2f668ba42fe9b26ba7d07e70c2e577563036bfcee645158cc09"
+    },
+    {
+      "path": "tests/test_phase18_scientific_sensitivity.py",
+      "size_bytes": 4014,
+      "sha256": "14a6471d834f4db670efa7a8e194b33b2757954160ebe130e9351b7cb771b173"
+    },
+    {
+      "path": "tests/test_phase18_source_forensic.py",
+      "size_bytes": 3548,
+      "sha256": "a84419fc74d55a5a3edd353ac4cf4680c1350e72e1e5998db5a6009ad74fd963"
+    },
+    {
+      "path": "tests/test_phase18_stage3_acceleration_pilot.py",
+      "size_bytes": 4803,
+      "sha256": "2fb8c938d84c326369ae0b854fdb4e3601adf41382c3f221ea3b2f6047b4ed4f"
+    },
+    {
+      "path": "tests/test_phase18_stage3_checkpoint_closure.py",
+      "size_bytes": 5670,
+      "sha256": "055807be928e5d424b4e001c892bd35574a0313f1178cd583b43bca0bfe69491"
+    },
+    {
+      "path": "tests/test_phase18_stage3_lineage_pilot.py",
+      "size_bytes": 4995,
+      "sha256": "cce6fc931bddf2e2c8b3fecee7281dcbc878aa3d1487e852f5f18aa2325cd009"
+    },
+    {
+      "path": "tests/test_phase18_webgis_product.py",
+      "size_bytes": 3544,
+      "sha256": "1915be9f8d18cdc47110e7a017c822df682229b869a213ab76e6ecd00557b070"
+    },
+    {
+      "path": "tests/test_project.py",
+      "size_bytes": 1427,
+      "sha256": "96b2c512650e500cb8d4019d28698ad210eb1c6418b4ea4c5250955c28eb6947"
+    },
+    {
+      "path": "tests/test_reference_imagery.py",
+      "size_bytes": 2794,
+      "sha256": "818044ed6624b19c99e16e8dd8654e9a858f24d553a8c6f3feb88dd20fb9e030"
+    },
+    {
+      "path": "tests/test_remote_queue_guards.py",
+      "size_bytes": 238,
+      "sha256": "8cd020c35bc6b7dba9f5d55b73e405e0d8a9595fa168e3080e835d8710190518"
+    },
+    {
+      "path": "tests/test_remote_sample_final.py",
+      "size_bytes": 872,
+      "sha256": "654eecbf2a77265ec07c3c52fce47d6dc8bce0617604328a48f429e7b83ff140"
+    },
+    {
+      "path": "tests/test_sample_batch_schema.py",
+      "size_bytes": 622,
+      "sha256": "b6996f74b07e631182be5410bf978e403305760d59c4aee380e6c120a76e897b"
+    },
+    {
+      "path": "tests/test_spatial_outputs.py",
+      "size_bytes": 789,
+      "sha256": "04213331602e8c1ead5c6f412eaa29e06c048fd7b0065a8fbd6aa343d9182e8e"
+    },
+    {
+      "path": "tests/test_streamlit_interfaces.py",
+      "size_bytes": 6773,
+      "sha256": "b47dc7ce21c8f3d0b5217b6b8519cba8cefbb33dc95061484e54b1e4a59b0928"
+    },
+    {
+      "path": "tests/test_task_manifest.py",
+      "size_bytes": 594,
+      "sha256": "21d86e2b0d082bb0bf7b844ca6234142f25dc6f8e28f8db724e45dbca1da7f72"
+    },
+    {
+      "path": "tests/test_vercel_review_app.py",
+      "size_bytes": 15832,
+      "sha256": "3c8d8a203e39e4a65232635ef7d45a0158ce8110ffd4d5049de269a1e4889649"
+    },
+    {
+      "path": "tools/integrate_builtin_codex.py",
+      "size_bytes": 20970,
+      "sha256": "56c2b08a23b08bf96f243eceed6f5fd69e6513545a2fe00308b34951c51a0436"
+    },
+    {
+      "path": "tools/integrate_final_qc_reviews.py",
+      "size_bytes": 3624,
+      "sha256": "8c3296649f33b8588f4587907fa3eab13a53e373cc3052ad535180cf875c9b87"
+    },
+    {
+      "path": "tools/measure_phase14_resources.py",
+      "size_bytes": 2795,
+      "sha256": "a622de01981c64bbc1d550f05c49f132dd149770de52d20a7375393ae0058174"
+    },
+    {
+      "path": "tools/validate_builtin_codex.py",
+      "size_bytes": 4456,
+      "sha256": "d395c5fdb713f519f3fbc79f3bb3b86b0bbc57f0b7f33db6cda810366857a02f"
+    },
+    {
+      "path": "tools/validate_final_delivery.py",
+      "size_bytes": 3684,
+      "sha256": "5119fc5dc87eaf364494b97e5a9beb7fbeaee8c5737ce39e2e3c56e9f1a8065a"
+    },
+    {
+      "path": "tools/validate_phase14_data.py",
+      "size_bytes": 11077,
+      "sha256": "539681d535c3263c67e6ba41125cfba932abdec2f296e1fb86ac223647c2da5c"
+    },
+    {
+      "path": "tools/validate_phase15_model_a.py",
+      "size_bytes": 7958,
+      "sha256": "df25485eac1bc2d850d9effc705ba7e1f37001eced400de83a506091f7051256"
+    },
+    {
+      "path": "tools/validate_phase17_data_recovery.py",
+      "size_bytes": 18826,
+      "sha256": "88b4853fc4155578f70695b3bc974121ccae7424a8193488f2d7013a4c2b4759"
+    },
+    {
+      "path": "vercel_review/api/database.py",
+      "size_bytes": 6603,
+      "sha256": "56f722b9e8271bbb5431ea15cc11ca4db9954a08a0e0b351d0baf21c7e10a9e5"
+    },
+    {
+      "path": "vercel_review/api/index.py",
+      "size_bytes": 20546,
+      "sha256": "c09e0d01042485aae58172483d66606bf45f7939c0adcfe76a0f6d3e38bd5463"
+    },
+    {
+      "path": "vercel_review/api/security.py",
+      "size_bytes": 1446,
+      "sha256": "b1df36b8a6b196017412732c09164f131e71e26c26f9f59860de6a184da82938"
+    },
+    {
+      "path": "vercel_review/migrations/001_team_review_workflow.rollback.sql",
+      "size_bytes": 246,
+      "sha256": "c616bd1ea314ba1e76002f954c5167a6818804b7025fe42369b033719dc1a59b"
+    },
+    {
+      "path": "vercel_review/migrations/001_team_review_workflow.sql",
+      "size_bytes": 2892,
+      "sha256": "6234910d0a01e31fac095a004c2c478ce78977e0a6ab627980eab805ad9486c4"
+    },
+    {
+      "path": "vercel_review/offline_bundle/ai_draft_blank_template.json",
+      "size_bytes": 332,
+      "sha256": "47b2724d29ef0300d5f30b4d558e1db0ab50d0f87bf685a49fd311e7588d02a4"
+    },
+    {
+      "path": "vercel_review/offline_bundle/ai_draft_offline.schema.json",
+      "size_bytes": 1615,
+      "sha256": "522a888fd70757d98b32683bab694feafed31d22aaf5dda9022a1a731a5f646e"
+    },
+    {
+      "path": "vercel_review/offline_bundle/import_ai_drafts.py",
+      "size_bytes": 8378,
+      "sha256": "18c4717cd74ab21fc4503674f1639ca7d6a8ecb82910fd9f6d8166916e69e0ba"
+    },
+    {
+      "path": "vercel_review/offline_bundle/README_OFFLINE.md",
+      "size_bytes": 2141,
+      "sha256": "d0f6d4b098fe40101693fa13659180d321e88124e3ae0d17797d2ae2aa786e47"
+    },
+    {
+      "path": "vercel_review/public/app.js",
+      "size_bytes": 11664,
+      "sha256": "e56f446a99e1ded66ed0a56a5352a21da50e8027abeeb8d6ab0534a11cef29e4"
+    },
+    {
+      "path": "vercel_review/public/index.html",
+      "size_bytes": 6275,
+      "sha256": "8e8183e3a6689786999107727491db9e68e7dcbd16dc80d4ca70e33f5884c126"
+    },
+    {
+      "path": "vercel_review/public/styles.css",
+      "size_bytes": 13374,
+      "sha256": "61f6693213a49878cfa0126aba3aee3e21333353dacdbba394cdbf1c3b9435a6"
+    },
+    {
+      "path": "vercel_review/pyproject.toml",
+      "size_bytes": 135,
+      "sha256": "d0605bc3a5d793e1e52f1823c0eb6a87d7828bb2e929d56c915ee4a322363ce1"
+    },
+    {
+      "path": "vercel_review/README.md",
+      "size_bytes": 2392,
+      "sha256": "d6f136c99e5bc563d6ffb2139c1698018e9321a845ad7a84966de0d59f770d2e"
+    },
+    {
+      "path": "vercel_review/requirements.txt",
+      "size_bytes": 41,
+      "sha256": "7b34d677b3e6a43492e1ff9ba0a215f3718c67b2c4828ac358dc4ee156684c0d"
+    },
+    {
+      "path": "vercel_review/scripts/apply_migration.py",
+      "size_bytes": 1754,
+      "sha256": "533ab50dbc730dc664061bc96ef019747d253f2d6444eea6960964a873fc6167"
+    },
+    {
+      "path": "vercel_review/scripts/audit_database.py",
+      "size_bytes": 2223,
+      "sha256": "71784c1e4225532a35d6484dc71c11ec104de8ba5b1164ce18f1aeda7238b699"
+    },
+    {
+      "path": "vercel_review/scripts/backup_database.py",
+      "size_bytes": 2151,
+      "sha256": "4ed1b1c79be69a3975f572721a245f6fb6758797380de4ae2053b3158a759527"
+    },
+    {
+      "path": "vercel_review/scripts/bootstrap_admin.py",
+      "size_bytes": 2559,
+      "sha256": "8f264997a9314ca8d0f5b8081f63be88186e977501a9edadd7ceb4422465966c"
+    },
+    {
+      "path": "vercel_review/scripts/build_offline_review_bundle.py",
+      "size_bytes": 4039,
+      "sha256": "87cdae2bddc616658198e5a15ec6d5a726cab0b2d510db914f51a58b571cd42d"
+    },
+    {
+      "path": "vercel_review/scripts/copy_ai_draft_access_key.ps1",
+      "size_bytes": 746,
+      "sha256": "521502496f1a064ea954223fe41b394691b51a6460ba2b2b972f40513a783ffd"
+    },
+    {
+      "path": "vercel_review/scripts/smoke_preview.py",
+      "size_bytes": 2695,
+      "sha256": "276eb3c6eef8a91d0452ec925e03b2c38f4e103b2c59cb847c849f0403298b4e"
+    },
+    {
+      "path": "vercel_review/uv.lock",
+      "size_bytes": 18721,
+      "sha256": "f53c0e2bc333930a06d682087e74558d302cd76d93132661eeb0d44cba11922d"
+    },
+    {
+      "path": "vercel_review/vercel.json",
+      "size_bytes": 1195,
+      "sha256": "d491c6dd3bf1149db1408cfe1e27fcd7c6e65cc916656a799934f7a6454d9eb9"
+    },
+    {
+      "path": "verify_stage06.py",
+      "size_bytes": 3026,
+      "sha256": "cd228c1064401b9d84ca7a2c315ea6525580c123a538a42008a361bfd8c0359c"
+    },
+    {
+      "path": "webgis/app.js",
+      "size_bytes": 27542,
+      "sha256": "0f4b716ed5ad456056cda17df1cd91e63c16ce52f94ec28112f8e16817398337"
+    },
+    {
+      "path": "webgis/data/annual_hotspots.js",
+      "size_bytes": 1317055,
+      "sha256": "907b61c96534df3919ca5b7984a59b76f4d80e6d4f80d9e821d5be77e4b92195"
+    },
+    {
+      "path": "webgis/data/boundary.js",
+      "size_bytes": 91143,
+      "sha256": "2e65e96e5c98c8abf4076d11d80ab241b4c6006027aed70c1cb5875ca28783a6"
+    },
+    {
+      "path": "webgis/data/grid.js",
+      "size_bytes": 2192596,
+      "sha256": "51f66a39f2f1c8e80f641eaa01cb539105924baec1ec1c8b287aa39d659eec4d"
+    },
+    {
+      "path": "webgis/data/manifest.js",
+      "size_bytes": 2269,
+      "sha256": "0398ab4a10a4ae668d9effc0d94607e2242d13b82fff37186de47f2fedcc4f45"
+    },
+    {
+      "path": "webgis/data/manifest.json",
+      "size_bytes": 2861,
+      "sha256": "6cbe614074129d60180a1473b03a8d4ba563b08d623ed1b8ae52d0b7d1c4bd3d"
+    },
+    {
+      "path": "webgis/data/model_a.js",
+      "size_bytes": 2542,
+      "sha256": "78c776d3bc87c3c39ee5293a3162bb1d62a838a41a409995aa8360450d3e4064"
+    },
+    {
+      "path": "webgis/data/months/2025-01.js",
+      "size_bytes": 1132790,
+      "sha256": "429570167df99f385f37cb8bf511699e4e1aaa191333823cb4db0cdaadef2963"
+    },
+    {
+      "path": "webgis/data/months/2025-02.js",
+      "size_bytes": 1158491,
+      "sha256": "a79a62357590a71e1f7dc1b429b89d4cadd6963316b92430d6eca4e8b9cfbeec"
+    },
+    {
+      "path": "webgis/data/months/2025-03.js",
+      "size_bytes": 1130654,
+      "sha256": "1bc231ba43f935571dc86b78741d84bfb97132eb197e4aeb97932d75a3eae611"
+    },
+    {
+      "path": "webgis/data/months/2025-04.js",
+      "size_bytes": 1114006,
+      "sha256": "d3bcbee783ac8822427d23a6c7e9f1eadcef41e8b446a46da143753adffdcabd"
+    },
+    {
+      "path": "webgis/data/months/2025-05.js",
+      "size_bytes": 1059585,
+      "sha256": "c5c14abdc227f55057eae3403d5982cb0d11137852ed9679b5e29698226f7d16"
+    },
+    {
+      "path": "webgis/data/months/2025-06.js",
+      "size_bytes": 1125254,
+      "sha256": "0d2755dad6e44eb552c838dbdea089f435674535b240e6a6d37b0352ede346ec"
+    },
+    {
+      "path": "webgis/data/months/2025-07.js",
+      "size_bytes": 1012337,
+      "sha256": "dab34105a53e473767c3c1ba1998a515cf811e88092734f74bb4b7f294938164"
+    },
+    {
+      "path": "webgis/data/months/2025-08.js",
+      "size_bytes": 1066757,
+      "sha256": "1c15b20386193120d8509200b6cdf1e7a7dca345b42ff8cad0af29d9cd6021b6"
+    },
+    {
+      "path": "webgis/data/months/2025-09.js",
+      "size_bytes": 985945,
+      "sha256": "d68210e216e575fa78d08893a0e6dc609936cfb12662f363950530c86a375b34"
+    },
+    {
+      "path": "webgis/data/months/2025-10.js",
+      "size_bytes": 1086947,
+      "sha256": "3dc743a613a15744191374e3f8d290efc49f6298eb2216f40a6e6c7191530944"
+    },
+    {
+      "path": "webgis/data/months/2025-11.js",
+      "size_bytes": 1074946,
+      "sha256": "1d0298687fc9cbd5a60912074dcc45e576cac4250a7d258ee5c224b1f478e1c1"
+    },
+    {
+      "path": "webgis/data/months/2025-12.js",
+      "size_bytes": 1163491,
+      "sha256": "0c0999878a49dbcaa7ededb45132223c1a817c400f10233b6774ebcea8f18875"
+    },
+    {
+      "path": "webgis/data/provenance.js",
+      "size_bytes": 3290,
+      "sha256": "d8d09a06dbc873f611d62b298e8d75a5ae3afc4a3ac72d8de7d25962d4214c89"
+    },
+    {
+      "path": "webgis/index.html",
+      "size_bytes": 19546,
+      "sha256": "d48619431131559f6f46f6159ffa9f179c300a3347130310b46d396fadfc1b49"
+    },
+    {
+      "path": "webgis/NOTICE.md",
+      "size_bytes": 1887,
+      "sha256": "8ba86dd772c78921b62ab99baee314f31b52cfadb9cf2cd7a8e022a5fd63f0e0"
+    },
+    {
+      "path": "webgis/README.md",
+      "size_bytes": 1355,
+      "sha256": "f09858a482066181b9b373971cc33abdaf750912b53b9b3fb724619a34084a69"
+    },
+    {
+      "path": "webgis/styles.css",
+      "size_bytes": 20631,
+      "sha256": "9aba029b1c0350d9b450d256812fe1c32803461fa22a1de47b460d5083e60259"
+    },
+    {
+      "path": "webgis/vercel.json",
+      "size_bytes": 606,
+      "sha256": "03818997eed0ac962c65b746de1b77f7b437c3566b2626817ffe38b61108816f"
+    }
+  ]
+}

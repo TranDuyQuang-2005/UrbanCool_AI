@@ -1,0 +1,15 @@
+{
+  "schema_version": "phase13-final-test-registry-1",
+  "status": "PREPARED_NOT_EXPORTED",
+  "protected_year": 2026,
+  "target_patterns": ["lst_*", "target_*", "hotspot_*"],
+  "allowed_pre_lock_operations": ["schema_check", "key_uniqueness", "range_check", "missingness_count", "checksum"],
+  "forbidden_pre_lock_operations": ["metric_computation", "feature_selection", "imputer_fit", "scaler_fit", "hyperparameter_tuning", "model_selection", "threshold_calibration", "feature_ablation"],
+  "access_rule": "Targets may be read only by final evaluation code after model_lock.json exists and matches the registered model/dataset checksums.",
+  "manifest_strategy": "SHA-256 each immutable partition and a canonical sorted manifest; hash the manifest into the model lock.",
+  "model_lock_path": "models/final/model_lock.json",
+  "dataset_manifest_path": "data/final_test/manifest.json",
+  "training_authorized": false,
+  "export_authorized": false
+}
+

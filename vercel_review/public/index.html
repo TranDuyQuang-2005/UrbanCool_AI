@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>URBANCOOL AI · Kiểm chứng lớp phủ bề mặt</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <section id="login-view" class="login-view">
+    <div class="login-copy">
+      <p class="eyebrow">URBANCOOL AI · SENTINEL-2</p>
+      <h1>Kiểm chứng<br>lớp phủ bề mặt</h1>
+      <p>Rà soát và xác nhận lớp phủ từ ảnh vệ tinh Sentinel-2 phục vụ nghiên cứu UrbanCool AI.</p>
+    </div>
+    <form id="login-form" class="login-card">
+      <div class="brand-mark">UC</div>
+      <h2>Đăng nhập</h2>
+      <p>Sử dụng tài khoản chung của nhóm nghiên cứu.</p>
+      <label>Tên đăng nhập<input id="login-username" autocomplete="username" required></label>
+      <label>Mật khẩu<input id="login-password" type="password" autocomplete="current-password" required></label>
+      <button type="submit">Đăng nhập</button>
+      <p id="login-message" class="message"></p>
+    </form>
+  </section>
+
+  <div id="app-view" class="hidden">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark small">UC</span><div><p>URBANCOOL AI</p><strong>KIỂM CHỨNG LỚP PHỦ BỀ MẶT</strong></div></div>
+      <div class="account"><div><strong>Tài khoản dùng chung</strong><span id="account-name"></span></div><button id="export-button" class="ghost">Xuất CSV</button><button id="logout-button" class="ghost">Đăng xuất</button></div>
+    </header>
+
+    <main class="workspace">
+      <section id="stats-strip" class="stats-strip"></section>
+      <div id="conflict-banner" class="conflict-banner hidden"><span>Dữ liệu đã thay đổi ở trình duyệt khác. Hãy tải lại trước khi tiếp tục.</span><button id="reload-button" type="button">Tải lại dữ liệu</button></div>
+
+      <section class="review-layout">
+        <aside class="sample-sidebar">
+          <div class="side-title"><div><p class="eyebrow">DANH SÁCH MẪU</p><h2>Chọn mẫu</h2></div><span id="queue-count" class="count-badge">0</span></div>
+          <label>Tìm theo Sample ID<input id="sample-search" type="search" placeholder="Ví dụ: LC-1454_2297"></label>
+          <label>Trạng thái<select id="status-filter">
+            <option value="ALL">Tất cả</option>
+            <option value="UNPROCESSED" selected>Chưa xử lý</option>
+            <option value="COMPLETED">Đã hoàn thành</option>
+            <option value="UNDETERMINED">Chưa xác định</option>
+            <option value="PENDING_REFERENCE">Thiếu ảnh</option>
+          </select></label>
+          <div id="sample-list" class="sample-list"></div>
+        </aside>
+
+        <section class="imagery-column">
+          <div id="sample-header" class="sample-header empty-state">Chọn một mẫu để bắt đầu.</div>
+          <div id="imagery-panel" class="hidden">
+            <div class="scene-toolbar"><label>Cảnh Sentinel-2<select id="scene-select"></select></label><span id="scene-date"></span></div>
+            <div class="image-grid">
+              <figure><div class="image-frame"><img id="context-image" alt="Ảnh ngữ cảnh Sentinel-2"><button class="expand" data-image="context-image" title="Mở toàn màn hình">⛶</button></div><figcaption>Ảnh ngữ cảnh · viền vàng là polygon ô 500 m</figcaption></figure>
+              <figure><div class="image-frame"><img id="cell-image" alt="Ảnh crop ô 500 m"><button class="expand" data-image="cell-image" title="Mở toàn màn hình">⛶</button></div><figcaption>Ảnh crop chính xác ô 500 × 500 m</figcaption></figure>
+            </div>
+            <div id="scene-metadata" class="metadata-grid"></div>
+            <div class="external-links"><a id="google-link" target="_blank" rel="noreferrer">Google Satellite ↗</a><a id="bing-link" target="_blank" rel="noreferrer">Bing Aerial ↗</a></div>
+          </div>
+        </section>
+
+        <aside class="review-sheet">
+          <div class="sheet-heading"><div><p class="eyebrow">PHIẾU KIỂM CHỨNG</p><h2>Đánh giá lớp phủ</h2></div><span id="status-badge" class="status-pill">—</span></div>
+          <div id="missing-reference" class="notice warning hidden">Mẫu này chưa có ảnh tham chiếu và không thể lưu đánh giá.</div>
+          <form id="review-form" class="hidden">
+            <section class="reference-box">
+              <div><p class="eyebrow">THÔNG TIN THAM KHẢO</p><strong>Nhãn và ghi chú tham khảo</strong></div>
+              <div id="reference-content"></div>
+              <p class="reference-warning">Thông tin này chỉ dùng để đối chiếu và không tự động điền vào nhãn kiểm chứng.</p>
+            </section>
+            <fieldset><legend>Nhãn lớp phủ</legend><div id="primary-labels" class="label-grid"></div><label class="check-row"><input id="uncertain" type="checkbox"> Chưa xác định — chưa đủ bằng chứng</label></fieldset>
+            <fieldset><legend>Lớp phủ phụ <span class="optional">Không bắt buộc</span></legend><div id="secondary-labels" class="secondary-grid"></div><p class="field-help">Có thể chọn nhiều lớp, trừ lớp phủ chính.</p></fieldset>
+            <label>Độ tin cậy<select id="confidence"><option value="">Chọn mức độ</option><option value="HIGH">Cao</option><option value="MEDIUM">Trung bình</option><option value="LOW">Thấp</option></select></label>
+            <label class="check-row"><input id="mixed-cover" type="checkbox"> Ô có lớp phủ hỗn hợp</label>
+            <label>Ghi chú<textarea id="notes" rows="5" placeholder="Nhập căn cứ quan sát hoặc lý do chưa xác định…"></textarea></label>
+            <div class="action-row"><button id="save-button" type="button" class="secondary">Lưu</button><button id="save-next-button" type="button">Lưu và tiếp theo</button></div>
+          </form>
+        </aside>
+      </section>
+    </main>
+  </div>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script src="/app.js" defer></script>
+</body>
+</html>

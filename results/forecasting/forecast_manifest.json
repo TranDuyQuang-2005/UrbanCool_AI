@@ -1,0 +1,42 @@
+{
+  "status": "FORECASTING_IMPLEMENTED / NOT_YET_VALIDATED",
+  "scope": "Jan-Apr 5-km pilot only; exact adjacent-month pairs",
+  "random_seed": 42,
+  "features": [
+    "month_sin",
+    "month_cos",
+    "lst_lag1_c",
+    "tree_prob_lag1",
+    "built_prob_lag1",
+    "log_population_lag1"
+  ],
+  "target": "lst_next_month_c",
+  "train_n": 716,
+  "validation_n": 579,
+  "test_n": 47,
+  "validation": {
+    "mae": 1.8739525229345146,
+    "rmse": 2.29823015757116,
+    "r2": 0.07243224833471085,
+    "bias": -1.586634479059534
+  },
+  "test": {
+    "mae": 1.5983681737528816,
+    "rmse": 2.1194076316788872,
+    "r2": 0.41349414402092166,
+    "bias": -1.3812989238380924
+  },
+  "persistence_baseline_test": {
+    "mae": 2.2596815622068007,
+    "rmse": 2.914080337862321,
+    "r2": -0.10878261083308716,
+    "bias": -1.9534615727633833
+  },
+  "interval": {
+    "method": "validation absolute-residual split conformal",
+    "nominal_coverage": 0.9,
+    "radius_c": 3.828400230839892,
+    "test_coverage": 0.9148936170212766
+  },
+  "limitation": "Bundled data omit May-Dec, so this is not a validated continuous monthly forecasting system."
+}

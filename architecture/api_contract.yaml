@@ -1,0 +1,31 @@
+openapi: 3.1.0
+info:
+  title: UrbanCool AI Scientific Read API
+  version: 0.1.0-development
+  description: Local contract only; no production deployment is authorized.
+paths:
+  /periods:
+    get:
+      responses: {'200': {description: Available observed periods and coverage}}
+  /cells/{cell_id}:
+    get:
+      parameters: [{name: cell_id, in: path, required: true, schema: {type: string}}]
+      responses: {'200': {description: Grid-cell metadata}, '404': {description: Unknown cell}}
+  /observations/{year}/{month}:
+    get:
+      responses: {'200': {description: Observed LST with explicit missingness and QA}}
+  /cells/{cell_id}/timeseries:
+    get:
+      responses: {'200': {description: Observed, estimated and forecast records with role labels}}
+  /hotspots/annual/{year}:
+    get:
+      responses: {'200': {description: Annual observed hotspot product}, '503': {description: Product unavailable}}
+  /hotspots/multiyear:
+    get:
+      responses: {'200': {description: Approved multi-year product}, '503': {description: Not yet validated}}
+  /models/{model_id}/metrics:
+    get:
+      responses: {'200': {description: Versioned verified metrics}, '503': {description: Model not operational}}
+  /provenance/{dataset_version}:
+    get:
+      responses: {'200': {description: Dataset and source lineage}}

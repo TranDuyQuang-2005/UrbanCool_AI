@@ -1,0 +1,35 @@
+{
+  "project_name": "UrbanCool AI",
+  "status_scope": "PILOT_COMPLETED / FULL_CITY_PENDING",
+  "earth_engine_project": "urbancool-ai-huit-2026",
+  "boundary_path": "data/spatial/hcm_2025_boundary.geojson",
+  "crs": "EPSG:32648",
+  "grid_size_m": 500,
+  "grid_origin_m": [0, 0],
+  "years": [2022, 2023, 2024, 2025],
+  "months": [1, 2, 3, 4],
+  "random_seed": 42,
+  "qc": {
+    "lst_min_fraction_with_3_observations": 0.8,
+    "dynamic_world_min_valid_fraction": 0.8,
+    "minimum_reference_cells": 100
+  },
+  "splits": {
+    "train_years": [2022, 2023],
+    "validation_years": [2024],
+    "development_test_years": [2025]
+  },
+  "forecast": {
+    "horizon_months": 1,
+    "interval_alpha": 0.1,
+    "features_available_at_issue_time": [
+      "month", "tree_prob", "built_prob", "population", "lst_c"
+    ]
+  },
+  "paths": {
+    "pilot_csv": "data/UrbanCool_2022_2025_Integrated_Audited.csv",
+    "forecast_dataset": "data/modeling/forecasting/pilot_t_plus_1.csv",
+    "forecast_results": "results/forecasting"
+  }
+}
+

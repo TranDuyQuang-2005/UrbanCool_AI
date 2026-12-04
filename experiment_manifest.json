@@ -1,0 +1,77 @@
+{
+  "project": "UrbanCool AI – HUIT Data Science Challenge 2026",
+  "scope": "5-km pilot AOI; 308 grid cells; Jan-Apr 2022-2025",
+  "input_file": "UrbanCool_2022_2025_Integrated_Audited.csv",
+  "input_records": 4928,
+  "distinct_cells": 308,
+  "qc": "LST>=3 observations over >=80% cell; DW valid>=80% cell",
+  "qc_pass_lst": 2977,
+  "qc_pass_dw": 3805,
+  "qc_pass_joint": 2688,
+  "qc_no_lst": 331,
+  "qc_no_dw": 721,
+  "label_definition": "within each (year,month) among LST QC-pass cells, top 25% LST; only months with >=100 LST QC-pass cells",
+  "persistent_candidate_definition": ">=4 QC-qualified months, >=2 years, hotspot fraction >=50% (observational screening only)",
+  "eligible_months_for_labels": 12,
+  "observed_persistence_supported_cells": 308,
+  "persistent_hotspot_candidates": 72,
+  "target_rows_with_relative_hotspot_label": 2890,
+  "features": [
+    "month",
+    "tree_prob",
+    "built_prob",
+    "log_population"
+  ],
+  "feature_note": "contemporaneous Dynamic World + estimated WorldPop and month; NOT future forecast",
+  "splits": "Train 2022-2023; validation 2024; final independent temporal test 2025. Refit on train+validation after model choice.",
+  "regression": {
+    "model": "HistGradientBoosting",
+    "train_n": 1333,
+    "validation_n": 917,
+    "trainval_n": 2250,
+    "test_n": 438,
+    "validation_mae": 1.5308931448296044,
+    "test_mae": 1.9326788265269,
+    "test_rmse": 2.3012021211236164,
+    "test_r2": 0.5250578204212897,
+    "test_mae_cell_bootstrap_95ci": [
+      1.811219639899238,
+      2.047111025756936
+    ],
+    "mae_gain_vs_climatology_c": 0.0397562947209693,
+    "mae_gain_vs_climatology_95ci": [
+      -0.06607707919990645,
+      0.13439543902854897
+    ]
+  },
+  "classification": {
+    "model": "RandomForest",
+    "train_n": 1329,
+    "validation_n": 917,
+    "trainval_n": 2246,
+    "test_n": 403,
+    "test_months": [
+      2,
+      4
+    ],
+    "test_macro_f1": 0.58203412512546,
+    "test_hot_f1": 0.3673469387755102,
+    "test_balanced_accuracy": 0.58262583383869,
+    "test_roc_auc": 0.7018394986860723
+  },
+  "spatial_temporal_experiment": {
+    "model": "XGBoost",
+    "train_cells": 145,
+    "holdout_cells": 90,
+    "buffer_excluded_cells": 73,
+    "n_train": 605,
+    "n_validation": 425,
+    "n_test": 135,
+    "test_mae": 2.0349331678892337,
+    "month_median_baseline_mae": 2.20048991644129
+  },
+  "random_seed": 42,
+  "python": "3.13.5",
+  "scikit_learn": "1.8.0",
+  "xgboost": "3.1.3"
+}

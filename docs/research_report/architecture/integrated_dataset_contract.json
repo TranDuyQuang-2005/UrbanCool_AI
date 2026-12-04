@@ -1,0 +1,605 @@
+{
+  "expected_cell_count": 27962,
+  "expected_full_cardinality": 1342176,
+  "expected_months": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "expected_years": [
+    2022,
+    2023,
+    2024,
+    2025
+  ],
+  "finalization_gate": "HISTORICAL_FULL_COMPLETE_AND_ALL_VALIDATORS_PASS",
+  "generated_at_utc": "2026-12-01T10:35:48.813687+00:00",
+  "master_metadata": {
+    "columns": 109,
+    "modified_utc": "2026-11-24T16:15:04.852499+00:00",
+    "path": "E:\\UrbanCool_AI\\data\\full_city\\master\\grid_month_features.parquet",
+    "row_groups": 1872,
+    "rows": 1342176,
+    "schema": [
+      {
+        "dtype": "double",
+        "name": "area_m2",
+        "nullable": true
+      },
+      {
+        "dtype": "double",
+        "name": "boundary_intersection_ratio",
+        "nullable": true
+      },
+      {
+        "dtype": "string",
+        "name": "cell_id",
+        "nullable": true
+      },
+      {
+        "dtype": "double",
+        "name": "climate_global_fallback_pixel",
+        "nullable": true
+      },
+      {
+        "dtype": "double",
+        "name": "climate_land_valid_pixel",
+        "nullable": true
+      },
+      {
+        "dtype": "bool",
+        "name": "climate_missing",
+        "nullable": true
+      },
+      {
+        "dtype": "double",
+        "name": "climate_precip_mm",
+        "nullable": true
+      },
+      {
+        "dtype": "string",
+        "name": "climate_source",
+        "nullable": true
+      },
+      {
+        "dtype": "double",
+        "name": "climate_temp_c",
+        "nullable": true
+      },
+      {
+        "dtype": "double",
+        "name": "dw_bare_prob",
+        "nullable": true
+      },
+      {
+        "dtype": "double",
+        "name": "dw_built_prob",
+        "nullable": true
+      },
+      {
+        "dtype": "double",
+        "name": "dw_crops_prob",
+        "nullable": true
+      },
+      {
+        "dtype": "double",
+        "name": "dw_fallback_fraction",
+        "nullable": true
+      },
+      {
+        "dtype": "double",
+        "name": "dw_fallback_pixel",
+        "nullable": true
+      },
+      {
+        "dtype": "double",
+        "name": "dw_flooded_vegetation_prob",
+        "nullable": true
+      },
+      {
+        "dtype": "double",
+        "name": "dw_grass_prob",
+        "nullable": true
+      },
+      {
+        "dtype": "double",
+        "name": "dw_historical_latest_ms",
+        "nullable": true
+      },
+      {
+        "dtype": "double",
+        "name": "dw_historical_obs_count",
+        "nullable": true
+      },
+      {
+        "dtype": "int64",
+        "name": "dw_historical_scenes",
+        "nullable": true
+      },
+      {
+        "dtype": "bool",
+        "name": "dw_missing",
+        "nullable": true
+      },
+      {
+        "dtype": "double",
+        "name": "dw_same_month_fraction",
+        "nullable": true
+      },
+      {
+        "dtype": "int64",
+        "name": "dw_same_month_scenes",
+        "nullable": true
+      },
+      {
+        "dtype": "double",
+        "name": "dw_same_obs_count",
+        "nullable": true
+      },
+      {
+        "dtype": "double",
+        "name": "dw_shrub_and_scrub_prob",
+        "nullable": true
+      },
+      {
+        "dtype": "double",
+        "name": "dw_snow_and_ice_prob",
+        "nullable": true
+      },
+      {
+        "dtype": "string",
+        "name": "dw_source",
+        "nullable": true
+      },
+      {
+        "dtype": "double",
+        "name": "dw_trees_prob",
+        "nullable": true
+      },
+      {
+        "dtype": "double",
+        "name": "dw_valid_pixel",
+        "nullable": true
+      },
+      {
+        "dtype": "double",
+        "name": "dw_water_prob",
+        "nullable": true
+      },
+      {
+        "dtype": "int64",
+        "name": "era5global_hourly_images",
+        "nullable": true
+      },
+      {
+        "dtype": "double",
+        "name": "era5global_precip_mm",
+        "nullable": true
+      },
+      {
+        "dtype": "double",
+        "name": "era5global_temp_c",
+        "nullable": true
+      },
+      {
+        "dtype": "int64",
+        "name": "era5land_images",
+        "nullable": true
+      },
+      {
+        "dtype": "string",
+        "name": "former_region",
+        "nullable": true
+      },
+      {
+        "dtype": "int64",
+        "name": "landsat_lst_scenes",
+        "nullable": true
+      },
+      {
+        "dtype": "int64",
+        "name": "landsat_sr_scenes",
+        "nullable": true
+      },
+      {
+        "dtype": "double",
+        "name": "lst_median_c",
+        "nullable": true
+      },
+      {
+        "dtype": "bool",
+        "name": "lst_missing",
+        "nullable": true
+      },
+      {
+        "dtype": "double",
+        "name": "lst_obs_count",
+        "nullable": true
+      },
+      {
+        "dtype": "double",
+        "name": "lst_obs_ge3_pixel",
+        "nullable": true
+      },
+      {
+        "dtype": "double",
+        "name": "lst_p90_c",
+        "nullable": true
+      },
+      {
+        "dtype": "double",
+        "name": "lst_valid_pixel",
+        "nullable": true
+      },
+      {
+        "dtype": "double",
+        "name": "mndwi",
+        "nullable": true
+      },
+      {
+        "dtype": "int64",
+        "name": "month",
+        "nullable": true
+      },
+      {
+        "dtype": "double",
+        "name": "ndbi",
+        "nullable": true
+      },
+      {
+        "dtype": "double",
+        "name": "ndvi",
+        "nullable": true
+      },
+      {
+        "dtype": "double",
+        "name": "population_density_per_km2",
+        "nullable": true
+      },
+      {
+        "dtype": "bool",
+        "name": "population_missing",
+        "nullable": true
+      },
+      {
+        "dtype": "int64",
+        "name": "population_source_year",
+        "nullable": true
+      },
+      {
+        "dtype": "double",
+        "name": "population_total",
+        "nullable": true
+      },
+      {
+        "dtype": "int64",
+        "name": "population_valid_pixels",
+        "nullable": true
+      },
+      {
+        "dtype": "string",
+        "name": "region_assignment_confidence",
+        "nullable": true
+      },
+      {
+        "dtype": "double",
+        "name": "region_assignment_distance_m",
+        "nullable": true
+      },
+      {
+        "dtype": "string",
+        "name": "region_assignment_method",
+        "nullable": true
+      },
+      {
+        "dtype": "string",
+        "name": "spatial_block_id",
+        "nullable": true
+      },
+      {
+        "dtype": "bool",
+        "name": "sr_missing",
+        "nullable": true
+      },
+      {
+        "dtype": "double",
+        "name": "sr_obs_count",
+        "nullable": true
+      },
+      {
+        "dtype": "double",
+        "name": "sr_valid_pixel",
+        "nullable": true
+      },
+      {
+        "dtype": "int64",
+        "name": "worldpop_images",
+        "nullable": true
+      },
+      {
+        "dtype": "int64",
+        "name": "year",
+        "nullable": true
+      },
+      {
+        "dtype": "double",
+        "name": "era5land_precip_mm",
+        "nullable": true
+      },
+      {
+        "dtype": "double",
+        "name": "era5land_temp_c",
+        "nullable": true
+      },
+      {
+        "dtype": "string",
+        "name": "export_tile_id",
+        "nullable": true
+      },
+      {
+        "dtype": "string",
+        "name": "remote_task_id",
+        "nullable": true
+      },
+      {
+        "dtype": "int64",
+        "name": "grid_col",
+        "nullable": true
+      },
+      {
+        "dtype": "int64",
+        "name": "grid_row",
+        "nullable": true
+      },
+      {
+        "dtype": "double",
+        "name": "cell_area_m2",
+        "nullable": true
+      },
+      {
+        "dtype": "double",
+        "name": "boundary_intersection_m2",
+        "nullable": true
+      },
+      {
+        "dtype": "bool",
+        "name": "is_boundary_cell",
+        "nullable": true
+      },
+      {
+        "dtype": "bool",
+        "name": "pilot_cell",
+        "nullable": true
+      },
+      {
+        "dtype": "string",
+        "name": "former_region_assignment",
+        "nullable": true
+      },
+      {
+        "dtype": "double",
+        "name": "former_region_distance_m",
+        "nullable": true
+      },
+      {
+        "dtype": "string",
+        "name": "former_region_candidate",
+        "nullable": true
+      },
+      {
+        "dtype": "double",
+        "name": "elevation_m_mean",
+        "nullable": true
+      },
+      {
+        "dtype": "double",
+        "name": "elevation_m_median",
+        "nullable": true
+      },
+      {
+        "dtype": "double",
+        "name": "elevation_m_stdDev",
+        "nullable": true
+      },
+      {
+        "dtype": "double",
+        "name": "slope_deg_mean",
+        "nullable": true
+      },
+      {
+        "dtype": "double",
+        "name": "LCZ_Filter_mode",
+        "nullable": true
+      },
+      {
+        "dtype": "double",
+        "name": "LCZ_Probability_mean",
+        "nullable": true
+      },
+      {
+        "dtype": "double",
+        "name": "worldcover_2021_mode",
+        "nullable": true
+      },
+      {
+        "dtype": "string",
+        "name": "dem_source",
+        "nullable": true
+      },
+      {
+        "dtype": "bool",
+        "name": "dem_verified",
+        "nullable": true
+      },
+      {
+        "dtype": "string",
+        "name": "lcz_source",
+        "nullable": true
+      },
+      {
+        "dtype": "int64",
+        "name": "lcz_nominal_year",
+        "nullable": true
+      },
+      {
+        "dtype": "bool",
+        "name": "lcz_verified",
+        "nullable": true
+      },
+      {
+        "dtype": "string",
+        "name": "roads_source",
+        "nullable": true
+      },
+      {
+        "dtype": "double",
+        "name": "road_density_km_per_km2",
+        "nullable": true
+      },
+      {
+        "dtype": "double",
+        "name": "distance_to_major_road_m",
+        "nullable": true
+      },
+      {
+        "dtype": "string",
+        "name": "roads_status",
+        "nullable": true
+      },
+      {
+        "dtype": "string",
+        "name": "static_export_status",
+        "nullable": true
+      },
+      {
+        "dtype": "double",
+        "name": "dem_height_error_m_count",
+        "nullable": true
+      },
+      {
+        "dtype": "double",
+        "name": "dem_height_error_m_mean",
+        "nullable": true
+      },
+      {
+        "dtype": "double",
+        "name": "dem_height_error_m_median",
+        "nullable": true
+      },
+      {
+        "dtype": "double",
+        "name": "dem_height_error_m_stdDev",
+        "nullable": true
+      },
+      {
+        "dtype": "double",
+        "name": "elevation_m_count",
+        "nullable": true
+      },
+      {
+        "dtype": "double",
+        "name": "slope_deg_count",
+        "nullable": true
+      },
+      {
+        "dtype": "double",
+        "name": "slope_deg_median",
+        "nullable": true
+      },
+      {
+        "dtype": "double",
+        "name": "slope_deg_stdDev",
+        "nullable": true
+      },
+      {
+        "dtype": "double",
+        "name": "dem_coverage",
+        "nullable": true
+      },
+      {
+        "dtype": "string",
+        "name": "LCZ_Filter_histogram",
+        "nullable": true
+      },
+      {
+        "dtype": "double",
+        "name": "lcz_coverage",
+        "nullable": true
+      },
+      {
+        "dtype": "double",
+        "name": "dem_native_resolution_m",
+        "nullable": true
+      },
+      {
+        "dtype": "bool",
+        "name": "dem_missing",
+        "nullable": true
+      },
+      {
+        "dtype": "double",
+        "name": "lcz_source_year",
+        "nullable": true
+      },
+      {
+        "dtype": "bool",
+        "name": "lcz_missing",
+        "nullable": true
+      },
+      {
+        "dtype": "null",
+        "name": "LCZ_Filter_fractions",
+        "nullable": true
+      },
+      {
+        "dtype": "int16",
+        "name": "time_index",
+        "nullable": true
+      },
+      {
+        "dtype": "double",
+        "name": "month_sin",
+        "nullable": true
+      },
+      {
+        "dtype": "double",
+        "name": "month_cos",
+        "nullable": true
+      }
+    ],
+    "size_bytes": 280373567
+  },
+  "master_sha256_contract": "4F2550F96DCB9984B3F2AD9C467465FA67CFAF769C259C07AB8EAC1D88FF0BC4",
+  "observation_statuses": [
+    "NOT_COLLECTED_YET",
+    "COLLECTED_NO_SOURCE",
+    "COLLECTED_INSUFFICIENT_VALID_SUPPORT",
+    "OBSERVED_VALID",
+    "OBSERVED_ANOMALY_FLAGGED",
+    "REJECTED_BY_APPROVED_QA",
+    "ESTIMATED_RESEARCH_ONLY",
+    "FORECAST_RESEARCH_ONLY"
+  ],
+  "primary_key": [
+    "cell_id",
+    "year",
+    "month"
+  ],
+  "status": "DEVELOPMENT_CONTRACT_NOT_PRODUCTION_FROZEN",
+  "target_rules": [
+    "Never convert NOT_COLLECTED_YET into satellite missingness",
+    "Never convert null LST to zero",
+    "Never substitute legacy master LST for qa_5",
+    "Never impute observed target during integration",
+    "C1/C2 remain research sensitivity only"
+  ]
+}

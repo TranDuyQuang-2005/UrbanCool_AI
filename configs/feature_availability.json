@@ -1,0 +1,102 @@
+{
+  "schema_version": "phase12-feature-availability-1",
+  "forecast_issue_definition": "end of calendar month t",
+  "forecast_horizon": "t+1 month",
+  "unknown_availability_policy": "INELIGIBLE_FOR_STRICT_ASOF",
+  "retrospective_feature_set": ["issue_month_landsat_lst_sr", "issue_month_dynamic_world", "issue_month_era5_reanalysis", "worldpop_r2025a", "dem", "lcz_2018"],
+  "strict_asof_feature_set": ["dem", "lcz_2018_static_context_only"],
+  "features": [
+    {
+      "name": "landsat_lst_sr_issue_month",
+      "source": "LANDSAT/LC08/C02/T1_L2 and LANDSAT/LC09/C02/T1_L2",
+      "observation_date": "scene acquisition in month t",
+      "availability_date": "per-scene availability not captured in current exports",
+      "issue_time_cutoff": "end of month t",
+      "data_vintage": "USGS Collection 2 Tier 1 Level 2",
+      "lag": 0,
+      "temporal_leakage_status": "UNVERIFIED_FOR_EXACT_ISSUE_CUTOFF",
+      "retrospective_eligible": true,
+      "strict_asof_eligible": false,
+      "evidence": "USGS reports Level-2 latency of about 3 days for Landsat 9 and 4-11 days for Landsat 8; exact asset availability was not exported"
+    },
+    {
+      "name": "dynamic_world_issue_month",
+      "source": "GOOGLE/DYNAMICWORLD/V1",
+      "observation_date": "matching Sentinel-2 acquisition in month t",
+      "availability_date": "near-real-time but per-asset ingestion timestamp not captured",
+      "issue_time_cutoff": "end of month t",
+      "data_vintage": "Dynamic World V1 algorithm version stored only at image level",
+      "lag": 0,
+      "temporal_leakage_status": "UNVERIFIED_FOR_EXACT_ISSUE_CUTOFF",
+      "retrospective_eligible": true,
+      "strict_asof_eligible": false
+    },
+    {
+      "name": "era5_issue_month",
+      "source": "ECMWF/ERA5_LAND/MONTHLY_AGGR with ERA5 global hourly fallback",
+      "observation_date": "month t reanalysis",
+      "availability_date": "after observation period; ERA5-Land catalog states about three months from real time",
+      "issue_time_cutoff": "end of month t",
+      "data_vintage": "Earth Engine catalog collection at extraction time",
+      "lag": 0,
+      "temporal_leakage_status": "POST_ISSUE_REANALYSIS_AT_EXACT_MONTH_END",
+      "retrospective_eligible": true,
+      "strict_asof_eligible": false
+    },
+    {
+      "name": "worldpop_2024_r2025a",
+      "source": "WorldPop Global2 R2025A V1",
+      "observation_date": "2024 annual estimate",
+      "availability_date": "2025-09",
+      "issue_time_cutoff": "2024 month-end issue dates",
+      "data_vintage": "R2025A V1",
+      "lag": 0,
+      "temporal_leakage_status": "VINTAGE_RELEASED_AFTER_ISSUE",
+      "retrospective_eligible": true,
+      "strict_asof_eligible": false,
+      "strict_asof_action": "exclude; no verified historical population substitute is currently integrated"
+    },
+    {
+      "name": "dem",
+      "source": "COPERNICUS/DEM/GLO30_2024_1",
+      "observation_date": "static terrain",
+      "availability_date": "available before 2024 issue dates",
+      "issue_time_cutoff": "not issue-dependent",
+      "data_vintage": "GLO30 2024 asset release",
+      "lag": null,
+      "temporal_leakage_status": "STATIC_NO_TARGET_LEAKAGE",
+      "retrospective_eligible": true,
+      "strict_asof_eligible": true
+    },
+    {
+      "name": "lcz_2018",
+      "source": "RUB/RUBCLIM/LCZ/global_lcz_map/latest",
+      "observation_date": "nominal year 2018",
+      "availability_date": "available before 2024 issue dates",
+      "issue_time_cutoff": "not issue-dependent",
+      "data_vintage": "nominal 2018",
+      "lag": null,
+      "temporal_leakage_status": "STATIC_CONTEXT_ONLY_NOT_MONTHLY_LAND_COVER",
+      "retrospective_eligible": true,
+      "strict_asof_eligible": true
+    },
+    {
+      "name": "target_lst_next_month",
+      "source": "observed Landsat LST",
+      "observation_date": "month t+1",
+      "availability_date": "after forecast issue",
+      "issue_time_cutoff": "end of month t",
+      "data_vintage": "USGS Collection 2 Tier 1 Level 2",
+      "lag": -1,
+      "temporal_leakage_status": "TARGET_ONLY",
+      "retrospective_eligible": false,
+      "strict_asof_eligible": false
+    }
+  ],
+  "source_evidence": [
+    "https://data.worldpop.org/repo/prj/Global_2015_2030/R2025A/doc/Global2_Release_Statement_R2025A_v1.pdf",
+    "https://developers.google.com/earth-engine/datasets/catalog/GOOGLE_DYNAMICWORLD_V1",
+    "https://developers.google.com/earth-engine/datasets/catalog/ECMWF_ERA5_LAND_MONTHLY_AGGR",
+    "https://www.usgs.gov/landsat-missions/landsat-collection-2-level-2-science-products"
+  ]
+}

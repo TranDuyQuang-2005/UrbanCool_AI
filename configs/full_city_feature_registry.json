@@ -1,0 +1,19 @@
+{
+  "registry_version": "2026-11-22",
+  "forecast_issue_rule": "A feature for target month t+1 may use observations available no later than the end of issue month t.",
+  "features": [
+    {"name": "lst_c", "source": "Landsat 8/9 C2 L2", "role_model_a": "target_or_contemporaneous_predictor", "role_model_b": "issue_month_lag", "available_at_issue": true},
+    {"name": "ndvi", "source": "Landsat 8/9 C2 L2", "role_model_a": "predictor", "role_model_b": "issue_month_lag", "available_at_issue": true},
+    {"name": "ndbi", "source": "Landsat 8/9 C2 L2", "role_model_a": "predictor", "role_model_b": "issue_month_lag", "available_at_issue": true},
+    {"name": "mndwi", "source": "Landsat 8/9 C2 L2", "role_model_a": "predictor", "role_model_b": "issue_month_lag", "available_at_issue": true},
+    {"name": "dw_*_prob", "source": "Dynamic World", "role_model_a": "predictor", "role_model_b": "issue_month_lag", "available_at_issue": true},
+    {"name": "population", "source": "WorldPop R2025A", "role_model_a": "predictor", "role_model_b": "issue_year_covariate_with_release_check", "available_at_issue": "conditional_on_publication_date"},
+    {"name": "era5_air_temp_c", "source": "ERA5-Land monthly", "role_model_a": "contemporaneous_predictor", "role_model_b": "issue_month_lag", "available_at_issue": true},
+    {"name": "era5_precip_mm", "source": "ERA5-Land monthly", "role_model_a": "contemporaneous_predictor", "role_model_b": "issue_month_lag", "available_at_issue": true},
+    {"name": "target_month_era5_land", "source": "ERA5-Land monthly", "role_model_a": "not_applicable", "role_model_b": "forbidden_future_feature", "available_at_issue": false},
+    {"name": "target_month_dynamic_world", "source": "Dynamic World", "role_model_a": "not_applicable", "role_model_b": "forbidden_future_feature", "available_at_issue": false},
+    {"name": "lst_next_month_c", "source": "Landsat 8/9 C2 L2", "role_model_a": "not_applicable", "role_model_b": "prediction_target_only", "available_at_issue": false}
+  ],
+  "guard": "Training assembly must reject future-month predictors and incomplete/non-adjacent cell-month sequences.",
+  "models_retrained": false
+}

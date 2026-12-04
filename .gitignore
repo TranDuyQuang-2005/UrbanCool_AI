@@ -1,0 +1,71 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Secrets and local authentication
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*credentials*.json
+*service-account*.json
+*.local
+.vercel/
+
+# IDE and OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Runtime, cache and logs
+.runtime/
+UrbanCool_AI.runtime/
+temp/
+tmp/
+cache/
+*.log
+*.tmp
+*.lock
+!vercel_review/uv.lock
+*.sqlite3
+*.sqlite3-shm
+*.sqlite3-wal
+
+# Large/raw/restricted data and generated artifacts
+data/raw/
+data/processed/
+data/modeling/
+data/outputs/
+data/final_test/
+data/master/
+data/historical_full/
+data/blind_2026/
+*.parquet
+*.feather
+*.tif
+*.tiff
+*.gpkg
+*.geojson
+*.pbf
+*.joblib
+*.cbm
+*.zip
+*.gz
+/models/
+reports/generated/
+results/generated/
+
+# Local review application data
+vercel_review/private/
+vercel_review/backups/
+vercel_review/.review-access-key.local
+vercel_review/.ai-draft-access-key.local
+

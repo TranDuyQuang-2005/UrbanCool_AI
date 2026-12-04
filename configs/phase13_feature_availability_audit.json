@@ -1,0 +1,118 @@
+{
+  "schema_version": "phase13-asof-audit-1",
+  "audit_date": "2026-11-22",
+  "issue_time": "23:59:59 UTC on final calendar day of month t",
+  "unknown_policy": "EXCLUDE_FROM_VERIFIED_STRICT_ASOF",
+  "strict_asof_status": "UNVERIFIED",
+  "sources": [
+    {
+      "source": "Landsat Collection 2 Level-2",
+      "observation_timestamp": "scene acquisition time",
+      "processing_timestamp": "not captured in current exported rows",
+      "publication_timestamp": "not captured per asset",
+      "data_vintage": "Collection 2 Tier 1 Level-2",
+      "actual_availability": "typical latency only: Landsat 9 about 3 days; Landsat 8 about 4-11 days",
+      "retrospective": true,
+      "strict_asof": false,
+      "eligible_lag": "one completed month only as CONSERVATIVE_LAG_EXPERIMENT; not verified strict-as-of",
+      "reason": "typical latency is not per-scene publication evidence"
+    },
+    {
+      "source": "Dynamic World V1",
+      "observation_timestamp": "matching Sentinel-2 L1C acquisition time",
+      "processing_timestamp": "not captured",
+      "publication_timestamp": "not captured per asset",
+      "data_vintage": "V1",
+      "actual_availability": "near-real-time characterization only",
+      "retrospective": true,
+      "strict_asof": false,
+      "eligible_lag": "one completed month only as ASSUMED_AVAILABILITY experiment",
+      "reason": "near-real-time description does not verify historical ingestion timestamp"
+    },
+    {
+      "source": "ERA5-Land monthly aggregate",
+      "observation_timestamp": "month represented by aggregate",
+      "processing_timestamp": "after month end",
+      "publication_timestamp": "not captured per asset",
+      "data_vintage": "Earth Engine catalog at extraction time",
+      "actual_availability": "catalog states approximately three months from real time",
+      "retrospective": true,
+      "strict_asof": false,
+      "eligible_lag": "t-3 or older only as CONSERVATIVE_LAG_EXPERIMENT",
+      "reason": "same-month aggregate cannot exist at month-end issue time"
+    },
+    {
+      "source": "ERA5 global",
+      "observation_timestamp": "hour/day represented",
+      "processing_timestamp": "reanalysis processing",
+      "publication_timestamp": "not captured in project",
+      "data_vintage": "unrecorded at row level",
+      "actual_availability": "not verified for exact project asset and issue dates",
+      "retrospective": true,
+      "strict_asof": false,
+      "eligible_lag": "none until product-specific latency evidence is registered",
+      "reason": "fallback product and vintage are not recorded per row"
+    },
+    {
+      "source": "WorldPop Global2 R2025A V1",
+      "observation_timestamp": "annual estimate year",
+      "processing_timestamp": "R2025A production",
+      "publication_timestamp": "2025-09",
+      "data_vintage": "R2025A V1",
+      "actual_availability": "September 2025 public release",
+      "retrospective": true,
+      "strict_asof": false,
+      "eligible_lag": "eligible only for issue dates on/after evidenced release, subject to exact release cutoff",
+      "reason": "not available for 2024 forecasts"
+    },
+    {
+      "source": "Copernicus DEM GLO-30 2024_1",
+      "observation_timestamp": "source acquisition 2010-12-01 through 2020-11-13",
+      "processing_timestamp": "2024_1 release lineage; exact timestamp not captured",
+      "publication_timestamp": "not evidenced in project registry",
+      "data_vintage": "2024_1",
+      "actual_availability": "unverified for 2024 issue cutoffs",
+      "retrospective": true,
+      "strict_asof": false,
+      "eligible_lag": "none until release evidence is archived",
+      "reason": "asset name is not publication-date proof"
+    },
+    {
+      "source": "Global LCZ map (nominal 2018)",
+      "observation_timestamp": "nominal year 2018",
+      "processing_timestamp": "not captured",
+      "publication_timestamp": "not captured in project registry",
+      "data_vintage": "Earth Engine latest alias",
+      "actual_availability": "unverified for issue cutoff; mutable latest alias",
+      "retrospective": true,
+      "strict_asof": false,
+      "eligible_lag": "none until immutable version and release date are archived",
+      "reason": "nominal year differs from publication date"
+    },
+    {
+      "source": "Geofabrik/OSM Vietnam snapshot 2024-01-01",
+      "observation_timestamp": "OSM state encoded by dated extract",
+      "processing_timestamp": "snapshot preparation around 2024-01-01",
+      "publication_timestamp": "exact time not archived",
+      "data_vintage": "vietnam-240101.osm.pbf",
+      "actual_availability": "not earlier than 2024-01-01; exact cutoff unverified",
+      "retrospective": true,
+      "strict_asof": false,
+      "eligible_lag": "eligible for issue dates after 2024-01-02 only as ASSUMED_AVAILABILITY; never before snapshot",
+      "reason": "dated snapshot is not exact publication timestamp evidence"
+    }
+  ],
+  "verified_strict_asof_feature_groups": ["calendar", "seasonal_encoding"],
+  "unverified_source_count": 8,
+  "verified_source_count": 0,
+  "verified_forecast_pairs": 0,
+  "evidence_urls": [
+    "https://www.usgs.gov/landsat-missions/landsat-collection-2",
+    "https://developers.google.com/earth-engine/datasets/catalog/GOOGLE_DYNAMICWORLD_V1",
+    "https://developers.google.com/earth-engine/datasets/catalog/ECMWF_ERA5_LAND_MONTHLY_AGGR",
+    "https://data.worldpop.org/repo/prj/Global_2015_2030/R2025A/doc/Global2_Release_Statement_R2025A_v1.pdf",
+    "https://developers.google.com/earth-engine/datasets/catalog/COPERNICUS_DEM_GLO30_2024_1",
+    "https://developers.google.com/earth-engine/datasets/catalog/RUB_RUBCLIM_LCZ_global_lcz_map_latest"
+  ]
+}
+

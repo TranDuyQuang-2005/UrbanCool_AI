@@ -1,0 +1,77 @@
+{
+  "schema_version": "urbancool-public-source-manifest-1",
+  "snapshot_date": "2026-12-04",
+  "research_scope": "UrbanCool AI source-code submission; no raw/master/historical/blind dataset",
+  "sources": [
+    {
+      "name": "Landsat 8-9 Collection 2 Level-2",
+      "assets": ["LANDSAT/LC08/C02/T1_L2", "LANDSAT/LC09/C02/T1_L2"],
+      "role": "LST, surface reflectance and QA",
+      "license": "USGS public domain; source acknowledgement requested",
+      "official_url": "https://www.usgs.gov/faqs/are-there-any-restrictions-use-or-redistribution-landsat-data",
+      "raw_data_included": false
+    },
+    {
+      "name": "Dynamic World V1",
+      "asset": "GOOGLE/DYNAMICWORLD/V1",
+      "role": "land-cover class probabilities",
+      "license": "CC BY 4.0",
+      "official_url": "https://developers.google.com/earth-engine/datasets/catalog/GOOGLE_DYNAMICWORLD_V1",
+      "raw_data_included": false
+    },
+    {
+      "name": "ERA5-Land",
+      "asset": "ECMWF/ERA5_LAND/MONTHLY_AGGR",
+      "role": "monthly climate covariates",
+      "license": "Copernicus Products licence",
+      "official_url": "https://cds.climate.copernicus.eu/licences/licence-to-use-copernicus-products",
+      "raw_data_included": false
+    },
+    {
+      "name": "WorldPop",
+      "asset": "WorldPop/GP/100m/R2025A/v1/pop",
+      "role": "year-specific population",
+      "license": "CC BY 4.0",
+      "official_url": "https://www.worldpop.org/faq/",
+      "raw_data_included": false
+    },
+    {
+      "name": "OpenStreetMap / Geofabrik",
+      "source": "https://download.geofabrik.de/asia/vietnam.html",
+      "role": "road-distance/static features",
+      "license": "ODbL 1.0",
+      "official_url": "https://www.openstreetmap.org/copyright",
+      "raw_data_included": false
+    },
+    {
+      "name": "Viet Nam COD-AB v02",
+      "source": "https://data.humdata.org/dataset/cod-ab-vnm",
+      "role": "research boundary used by the published WebGIS",
+      "license": "CC BY-IGO 3.0",
+      "raw_data_included": false,
+      "derived_webgis_geometry_included": true
+    }
+  ],
+  "included_derived_artifacts": {
+    "webgis_annual_2025": {
+      "path": "webgis/",
+      "files": 25,
+      "status": "PUBLICATION_REVIEW_PASSED",
+      "observed_rows": 221829,
+      "cell_month_keys": 335544,
+      "cells": 27962
+    },
+    "synthetic_schema_sample": {
+      "path": "data/sample_cell_month.csv",
+      "real_research_observations": false
+    }
+  },
+  "excluded": [
+    "raw satellite imagery",
+    "full master dataset",
+    "Historical Full 2022-2024 dataset and runtime state",
+    "blind 2026 targets and protected final-test artifacts",
+    "model binaries",
+    "credentials and local authentication"
+  ]
+}

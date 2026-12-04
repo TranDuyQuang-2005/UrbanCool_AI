@@ -1,0 +1,21 @@
+{
+  "status": "ACTIVE_CANONICAL_POLICY",
+  "sample_interval_seconds": 20,
+  "c_warning_gib": 10.0,
+  "c_safe_pause_gib": 5.0,
+  "c_emergency_pause_gib": 3.0,
+  "e_safe_pause_gib": 20.0,
+  "abnormal_interval_drop_mib": 500.0,
+  "rolling_window_seconds": 300,
+  "sustained_minimum_seconds": 180,
+  "meaningful_interval_mib": 1.0,
+  "minimum_decline_intervals": 3,
+  "minimum_decline_fraction": 0.6,
+  "depletion_risk_horizon_seconds": 3600,
+  "c_depletion_projection_pause_below_gib": 15.0,
+  "watchdog_stale_max_age_seconds": 65,
+  "watchdog_future_tolerance_seconds": 5,
+  "single_transient_drop_stops_submission": false,
+  "sustained_drop_without_threshold_risk_stops_submission": false,
+  "controlled_path_violation_stops_submission": true
+}

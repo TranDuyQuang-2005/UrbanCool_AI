@@ -1,0 +1,18 @@
+{
+  "schema_version": "2026-11-22",
+  "primary_key": ["cell_id", "year", "month"],
+  "grain": "one clipped fixed-origin 500 m grid cell per calendar month",
+  "crs_grid": "EPSG:32648",
+  "columns": {
+    "identifiers": ["cell_id", "year", "month", "spatial_block_id"],
+    "spatial_metadata": ["area_m2", "boundary_intersection_ratio", "former_region", "region_assignment_method", "region_assignment_distance_m", "region_assignment_confidence"],
+    "landsat": ["lst_c", "lst_obs", "frac_lst_valid", "frac_obs_ge3", "ndvi", "ndbi", "mndwi", "landsat_scenes", "lst_missing"],
+    "dynamic_world": ["dw_water_prob", "dw_trees_prob", "dw_grass_prob", "dw_flooded_vegetation_prob", "dw_crops_prob", "dw_shrub_and_scrub_prob", "dw_built_prob", "dw_bare_prob", "dw_snow_and_ice_prob", "dw_obs", "frac_dw_valid", "dw_scenes", "dw_missing"],
+    "population": ["population", "population_valid_pixels", "worldpop_images", "population_missing"],
+    "climate": ["era5_air_temp_c", "era5_precip_mm", "era5_images", "climate_missing"]
+  },
+  "null_policy": "Missing measurements remain null and are accompanied by explicit missing flags; they must not be silently replaced by zero.",
+  "model_a_scope": "January-April only after all required batches pass QC.",
+  "model_b_scope": "Contiguous 12-month sequences only after all required batches pass QC.",
+  "full_city_status": "NOT_EXPORTED"
+}

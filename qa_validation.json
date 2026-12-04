@@ -1,0 +1,25 @@
+{
+  "passed": true,
+  "checks": {
+    "input_rows_exact": true,
+    "all_308_cells_16_periods": true,
+    "no_duplicate_key": true,
+    "source_and_processed_keys_identical": true,
+    "qc_joint_expected_2688": true,
+    "all_labels_missing_for_reference_ineligible": true,
+    "hotspot_labels_follow_q75": true,
+    "no_target_or_qc_quality_as_predictors": true,
+    "regression_2025_n_matches": true,
+    "test_mae_reproduced_from_predictions": true,
+    "classification_test_n_matches": true,
+    "classification_macro_f1_reproduced": true,
+    "classification_confusion_matrix_matches_file": true,
+    "model_can_load": true
+  },
+  "summary": {
+    "observations": 4928,
+    "labeled": 2890,
+    "model_test_regression": 438,
+    "model_test_classification": 403
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "version": "2026-11-22",
+  "zero_is_never_a_missing_value": true,
+  "future_data_forbidden": true,
+  "rules": {
+    "landsat_lst": {
+      "primary": "LANDSAT/LC08,C09/C02/T1_L2 PROCESSING_LEVEL=L2SP ST_B10",
+      "fallback": null,
+      "on_missing": "null",
+      "minimum_observations_recommended": 3
+    },
+    "landsat_surface_reflectance": {
+      "primary": "SR bands from both L2SP and L2SR products",
+      "coupled_to_lst_mask": false,
+      "on_missing": "null"
+    },
+    "dynamic_world": {
+      "primary": "same calendar month",
+      "fallback": "historical observations in [month_start-90 days, month_start)",
+      "future_observations_allowed": false,
+      "maximum_lag_days": 90,
+      "on_missing": "null"
+    },
+    "worldpop": {
+      "primary": "same source year, country=VNM",
+      "aggregation": "sum at native projection",
+      "on_missing": "null"
+    },
+    "climate": {
+      "primary": "ERA5-Land monthly aggregate",
+      "fallback": "ERA5 global hourly aggregated to month",
+      "fallback_requires_validation": true,
+      "on_missing": "null"
+    },
+    "dem": {"primary": "COPERNICUS/DEM/GLO30_2024_1", "on_missing": "null"},
+    "roads": {"primary": "versioned OSM snapshot", "on_missing": "null", "status_if_absent": "INPUT_SNAPSHOT_NOT_PROVIDED"},
+    "lcz": {"primary": "RUB/RUBCLIM/LCZ/global_lcz_map/latest", "nominal_year": 2018, "on_missing": "null"}
+  }
+}

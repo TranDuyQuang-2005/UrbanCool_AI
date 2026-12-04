@@ -1,0 +1,16 @@
+{
+  "version": "phase13-master-1",
+  "promotion_gate": {"tasks": 1872, "rows": 1342176, "unique_cells": 27962, "periods": 48, "duplicate_keys": 0},
+  "staging_root": "data/full_city/master",
+  "datasets": [
+    {"name": "grid_catalog", "path": "data/full_city/master/grid_catalog.parquet", "key": ["cell_id"]},
+    {"name": "grid_month_observations", "path": "data/full_city/master/grid_month_observations.parquet", "key": ["cell_id", "year", "month"]},
+    {"name": "grid_static_features", "path": "data/full_city/master/grid_static_features.parquet", "key": ["cell_id"]},
+    {"name": "grid_month_features", "path": "data/full_city/master/grid_month_features.parquet", "key": ["cell_id", "year", "month"]},
+    {"name": "grid_month_targets", "path": "data/full_city/master/grid_month_targets.parquet", "key": ["cell_id", "year", "month"]},
+    {"name": "lst_estimation_dataset", "path": "data/full_city/master/lst_estimation_dataset.parquet", "training_executed": false},
+    {"name": "lst_forecasting_retrospective", "path": "data/full_city/master/lst_forecasting_retrospective.parquet", "training_executed": false},
+    {"name": "lst_forecasting_strict_asof", "path": "data/full_city/master/lst_forecasting_strict_asof.parquet", "training_executed": false},
+    {"name": "landcover_validation", "path": "data/validation/landcover_validation.parquet", "independent_labels_required": true}
+  ]
+}

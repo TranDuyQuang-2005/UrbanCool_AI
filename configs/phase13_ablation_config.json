@@ -1,0 +1,14 @@
+{
+  "version": "phase13-2026-11-22",
+  "execute_training": false,
+  "purpose": "Pre-register post-QC ablations without retraining Model A or Model B in Phase 13",
+  "baseline": ["landsat_sr", "dynamic_world", "climate", "population", "dem", "lcz", "roads"],
+  "ablations": [
+    {"name": "without_roads", "remove": ["road_density_km_per_km2", "distance_to_major_road_m"]},
+    {"name": "without_population", "remove": ["population_total", "population_density_per_km2"]},
+    {"name": "without_landcover", "remove_patterns": ["dw_*", "LCZ_*"]},
+    {"name": "without_climate", "remove_patterns": ["climate_*", "era5*"]},
+    {"name": "static_only", "keep_patterns": ["elevation_*", "slope_*", "LCZ_*", "road_*"]}
+  ],
+  "gate": "Run only after the full-city dataset and protected-test definition pass QC and explicit training authorization is provided"
+}

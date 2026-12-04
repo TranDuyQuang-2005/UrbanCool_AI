@@ -1,0 +1,22 @@
+{
+  "registry_version": "2026-11-22",
+  "primary_key": ["cell_id", "year", "month"],
+  "dataset_scope": "bounded sample until full-city QC gate passes",
+  "features": [
+    {"name": "lst_median_c", "group": "target_observation", "source": "Landsat L2SP ST_B10", "temporal_relation": "t", "model_a": "target", "model_b": "lag_only", "future_allowed": false},
+    {"name": "lst_p90_c", "group": "target_observation", "source": "Landsat L2SP ST_B10", "temporal_relation": "t", "model_a": "optional_target", "model_b": "lag_only", "future_allowed": false},
+    {"name": "ndvi", "group": "surface_reflectance", "source": "Landsat L2SP+L2SR SR", "temporal_relation": "t", "model_a": "predictor", "model_b": "lag_only", "future_allowed": false},
+    {"name": "ndbi", "group": "surface_reflectance", "source": "Landsat L2SP+L2SR SR", "temporal_relation": "t", "model_a": "predictor", "model_b": "lag_only", "future_allowed": false},
+    {"name": "mndwi", "group": "surface_reflectance", "source": "Landsat L2SP+L2SR SR", "temporal_relation": "t", "model_a": "predictor", "model_b": "lag_only", "future_allowed": false},
+    {"name": "dw_*_prob", "group": "landcover", "source": "Dynamic World same month or <=90d history", "temporal_relation": "<=t", "model_a": "predictor", "model_b": "lag_only", "future_allowed": false},
+    {"name": "population_total", "group": "population", "source": "WorldPop R2025A", "temporal_relation": "source year", "model_a": "predictor", "model_b": "release_checked", "future_allowed": false},
+    {"name": "climate_temp_c", "group": "climate", "source": "ERA5-Land -> ERA5 global", "temporal_relation": "t", "model_a": "predictor", "model_b": "lag_only", "future_allowed": false},
+    {"name": "climate_precip_mm", "group": "climate", "source": "ERA5-Land -> ERA5 global", "temporal_relation": "t", "model_a": "predictor", "model_b": "lag_only", "future_allowed": false},
+    {"name": "elevation_m_mean", "group": "static", "source": "Copernicus DEM GLO-30 2024_1", "temporal_relation": "static", "model_a": "predictor", "model_b": "predictor", "future_allowed": true},
+    {"name": "slope_deg_mean", "group": "static", "source": "Copernicus DEM GLO-30 2024_1", "temporal_relation": "static", "model_a": "predictor", "model_b": "predictor", "future_allowed": true},
+    {"name": "LCZ_Filter_mode", "group": "static", "source": "Global LCZ nominal 2018", "temporal_relation": "static", "model_a": "candidate", "model_b": "candidate", "future_allowed": true},
+    {"name": "road_density_km_per_km2", "group": "static", "source": "versioned OSM snapshot", "temporal_relation": "static", "model_a": "pending", "model_b": "pending", "future_allowed": true}
+  ],
+  "forbidden_model_b_patterns": ["target_month_*", "lead_*", "*_t_plus_1", "future_*"],
+  "notes": "Static fields marked future_allowed are time-invariant candidates, not future observations. Their source vintage must still be recorded."
+}

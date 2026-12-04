@@ -1,0 +1,19 @@
+{
+  "version": "phase13-2026-11-22",
+  "training_authorized": false,
+  "model_a": {
+    "scope": "January-April LST estimation",
+    "allowed_patterns": ["ndvi", "ndbi", "mndwi", "dw_*_prob", "climate_*", "population_*", "elevation_*", "slope_*", "LCZ_*", "road_*"],
+    "forbidden": ["cell_id", "year", "month", "lst_median_c", "lst_p90_c", "target_*", "remote_task_id"]
+  },
+  "model_b_retrospective": {
+    "scope": "t to t+1 retrospective forecasting",
+    "allowed_patterns": ["issue_month_*", "static_*", "month_sin", "month_cos"],
+    "forbidden": ["target_lst_c", "target_month_*", "future_*", "remote_task_id"]
+  },
+  "model_b_strict_asof": {
+    "scope": "t to t+1 as-of forecasting",
+    "allowed_patterns": ["verified_available_by_issue_time_*", "static_*", "month_sin", "month_cos"],
+    "forbidden": ["era5_reanalysis_*", "unverified_publication_time_*", "target_*", "future_*"]
+  }
+}

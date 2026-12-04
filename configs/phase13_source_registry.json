@@ -1,0 +1,14 @@
+{
+  "version": "phase13-2026-11-22",
+  "temporal_graph_version": "phase11-null-safe-graph-phase13-freeze-2026-11-22",
+  "missing_policy_version": "2026-11-22",
+  "sources": [
+    {"name": "landsat_8_9_c2_l2", "assets": ["LANDSAT/LC08/C02/T1_L2", "LANDSAT/LC09/C02/T1_L2"], "role": "LST and surface-reflectance observations", "missing": "null plus explicit flags"},
+    {"name": "dynamic_world", "asset": "GOOGLE/DYNAMICWORLD/V1", "role": "same-month probabilities with historical 90-day fallback", "future_fallback": false},
+    {"name": "era5_land", "asset": "ECMWF/ERA5_LAND/MONTHLY_AGGR", "role": "monthly climate", "fallback": "ERA5 global hourly"},
+    {"name": "worldpop", "asset": "WorldPop/GP/100m/R2025A/v1/pop", "role": "year-specific population", "strict_asof": "conditional on evidenced publication date"},
+    {"name": "dem", "asset": "COPERNICUS/DEM/GLO30_2024_1", "role": "static elevation, height error and slope"},
+    {"name": "lcz", "asset": "RUB/RUBCLIM/LCZ/global_lcz_map/latest", "nominal_year": 2018, "role": "static context only"},
+    {"name": "roads", "url": "https://download.geofabrik.de/asia/vietnam/vietnam-240101.osm.pbf", "snapshot_date": "2024-01-01", "license": "ODbL 1.0", "attribution": "© OpenStreetMap contributors; Geofabrik GmbH"}
+  ]
+}

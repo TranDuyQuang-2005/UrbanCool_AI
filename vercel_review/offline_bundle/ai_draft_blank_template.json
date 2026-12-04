@@ -1,0 +1,16 @@
+{
+  "schema_version": "urbancool-ai-drafts-offline-v1",
+  "drafts": [
+    {
+      "sample_id": "",
+      "proposed_primary_label": null,
+      "secondary_labels": [],
+      "confidence": null,
+      "mixed_cover": false,
+      "needs_review": false,
+      "notes": "",
+      "scene_ids": [],
+      "proposal_source": ""
+    }
+  ]
+}
