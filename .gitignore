@@ -1,4 +1,4 @@
-# Python
+# Python and local tooling
 .venv/
 venv/
 __pycache__/
@@ -18,6 +18,9 @@ htmlcov/
 *service-account*.json
 *.local
 .vercel/
+.review-access-key.local
+.ai-draft-access-key.local
+.admin-bootstrap.local
 
 # IDE and OS
 .idea/
@@ -48,6 +51,14 @@ data/final_test/
 data/master/
 data/historical_full/
 data/blind_2026/
+data/full_city/
+data/pilot/
+data/quarantine/
+data/validation/
+data/*.csv
+data/spatial/*.geojson
+data/spatial/*.gpkg
+data/spatial/*.parquet
 *.parquet
 *.feather
 *.tif
@@ -60,12 +71,22 @@ data/blind_2026/
 *.zip
 *.gz
 /models/
+exports/
+figures/
+tables/
 reports/generated/
+reports/phase18_*/
 results/generated/
+results/phase*/
+results/stage*/
+results/**/*.csv
+results/**/*.json
+results/**/*.joblib
+!results/**/.gitkeep
 
 # Local review application data
 vercel_review/private/
 vercel_review/backups/
 vercel_review/.review-access-key.local
 vercel_review/.ai-draft-access-key.local
-
+UrbanCool_AI_Drafts_Review_Interactive/

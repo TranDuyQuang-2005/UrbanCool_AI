@@ -2,7 +2,9 @@ import hashlib
 import json
 import copy
 import io
+import subprocess
 from collections import Counter
+from datetime import datetime, timedelta, timezone
 from http.client import IncompleteRead
 from pathlib import Path
 
@@ -137,6 +139,371 @@ def test_dns_exhaustion_is_classified_and_checkpointed_without_export_retry(monk
     assert len(writes) == 1
 
 
+def test_asset_collision_read_uses_bounded_read_only_retry(monkeypatch):
+    calls = []
+
+    def bounded(function, *args, **kwargs):
+        calls.append((function, args, kwargs))
+        raise ConnectionError("NameResolutionError: getaddrinfo failed")
+
+    monkeypatch.setattr(runner, "read_only_retry", bounded)
+    with pytest.raises(ConnectionError, match="getaddrinfo"):
+        runner.asset_exists("projects/example/assets/item")
+    assert calls == [(runner.ee.data.getAsset, ("projects/example/assets/item",), {})]
+
+
+def test_pre_submission_dns_exhaustion_pauses_without_export_retry(monkeypatch):
+    writes = []
+    state = {"status": "CANONICAL_STAGE3_TRANCHE3_RUNNING", "tasks": []}
+    task = {"task_key": "FIXTURE", "attempts": 0, "status": "PENDING"}
+
+    def fail_before_intent(*args, **kwargs):
+        raise ConnectionError("failed to resolve earthengine.googleapis.com")
+
+    monkeypatch.setattr(runner, "submit_one", fail_before_intent)
+    monkeypatch.setattr(runner, "save", lambda value: writes.append(copy.deepcopy(value)))
+
+    assert not runner.submit_one_or_pause_on_transient(state, task, [])
+    assert task["attempts"] == 0
+    assert task["status"] == "PENDING"
+    assert state["status"] == "PAUSED_TRANSIENT_API_UNAVAILABLE"
+    assert state["blocker"]["phase"] == "PRE_SUBMISSION_READ_ONLY_VALIDATION"
+    assert state["blocker"]["export_retry_performed"] is False
+    assert len(writes) == 1
+
+
+def test_stage3_checkpoint_50_is_written_only_after_fifty_qc(monkeypatch, tmp_path):
+    keys = [f"TASK_{index:03d}" for index in range(50)]
+    tasks = []
+    for index, key in enumerate(keys):
+        tasks.append(
+            {
+                "task_key": key,
+                "status": "QC_COMPLETED" if index < 49 else "PENDING",
+                "attempt_history": [
+                    {
+                        "remote_queue_s": 1.0,
+                        "remote_runtime_s": 2.0,
+                        "remote_start_timestamp_ms": 1000 + index * 1000,
+                        "remote_update_timestamp_ms": 2000 + index * 1000,
+                    }
+                ],
+                "download_path": "fixture.csv",
+                "local_download_seconds": 0.1,
+                "local_qc_seconds": 0.2,
+                "runner_peak_rss_bytes": 1024,
+            }
+        )
+    authorization_file = tmp_path / "authorization.json"
+    authorization_file.write_text("{}", encoding="utf-8")
+    monkeypatch.setattr(runner, "OUT", tmp_path)
+    monkeypatch.setattr(runner, "STAGE3_TRANCHE1_AUTHORIZATION", authorization_file)
+    monkeypatch.setattr(
+        runner,
+        "stage3_tranche1_authorization",
+        lambda state: {"authorization_sha256": "FIXTURE_HASH", "authorized_task_keys": keys},
+    )
+    monkeypatch.setattr(runner, "stage3_tranche1_snapshot", lambda state: {"status": "FIXTURE_PASS"})
+    monkeypatch.setattr(runner, "controlled_storage_snapshot", lambda: {"stop_reasons": []})
+    monkeypatch.setattr(runner.pd, "read_csv", lambda *args, **kwargs: pd.DataFrame())
+
+    state = {"tasks": tasks}
+    checkpoint = tmp_path / "historical_stage3_tranche3_checkpoint_050.json"
+    runner.write_stage3_checkpoint_reports(state)
+    assert not checkpoint.exists()
+
+    tasks[-1]["status"] = "QC_COMPLETED"
+    runner.write_stage3_checkpoint_reports(state)
+    report = json.loads(checkpoint.read_text(encoding="utf-8"))
+    assert report["milestone_qc_completed"] == 50
+    assert report["observed_tranche_qc_completed_when_written"] == 50
+    assert report["authorization_sha256"] == "FIXTURE_HASH"
+
+
+def test_auto_recovery_supervisor_fixture_is_bounded_and_never_launches(tmp_path):
+    transient = {
+        "status": "PAUSED_TRANSIENT_API_UNAVAILABLE",
+        "stage_gates": {"3": "AUTHORIZED_TRANCHE3_RUNNING"},
+        "blocker": {
+            "reason": "READ_ONLY_EARTH_ENGINE_API_TRANSIENT_RETRIES_EXHAUSTED",
+            "phase": "PRE_SUBMISSION_READ_ONLY_VALIDATION",
+            "export_retry_performed": False,
+            "safe_resume_requires_remote_reconciliation": True,
+        },
+    }
+    fixture = tmp_path / "supervisor_fixture.json"
+    output = tmp_path / "supervisor_result.json"
+    fixture.write_text(json.dumps({"events": [transient] * 4}), encoding="utf-8")
+    completed = subprocess.run(
+        [
+            "powershell.exe",
+            "-NoProfile",
+            "-ExecutionPolicy",
+            "Bypass",
+            "-File",
+            str(ROOT / "scripts" / "supervise_phase18_historical_full.ps1"),
+            "-FixturePath",
+            str(fixture),
+            "-FixtureOutputPath",
+            str(output),
+        ],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert completed.returncode == 0, completed.stderr
+    result = json.loads(output.read_text(encoding="utf-8"))
+    assert [item["backoff_seconds"] for item in result["decisions"][:3]] == [60, 120, 300]
+    assert result["decisions"][3]["action"] == "STOP_MAX_RECOVERIES"
+    assert result["check_interval_seconds"] == 60
+    assert result["external_process_started"] is False
+    assert result["production_state_modified"] is False
+
+
+def test_auto_recovery_supervisor_fixture_refuses_unknown_failure(tmp_path):
+    fixture = tmp_path / "supervisor_unknown.json"
+    output = tmp_path / "supervisor_unknown_result.json"
+    fixture.write_text(
+        json.dumps({"events": [{"status": "CANONICAL_STAGE3_TRANCHE3_RUNNING", "stage_gates": {"3": "AUTHORIZED_TRANCHE3_RUNNING"}, "blocker": None}]}),
+        encoding="utf-8",
+    )
+    completed = subprocess.run(
+        [
+            "powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
+            str(ROOT / "scripts" / "supervise_phase18_historical_full.ps1"),
+            "-FixturePath", str(fixture), "-FixtureOutputPath", str(output),
+        ],
+        cwd=ROOT, capture_output=True, text=True, check=False,
+    )
+    assert completed.returncode == 0, completed.stderr
+    result = json.loads(output.read_text(encoding="utf-8"))
+    assert result["decisions"] == [
+        {
+            "classification": "NON_RECOVERABLE_OR_UNKNOWN",
+            "action": "STOP_NON_RECOVERABLE_OR_UNKNOWN",
+            "backoff_seconds": None,
+        }
+    ]
+
+
+def test_auto_recovery_supervisor_uses_only_canonical_resume_path():
+    source = (ROOT / "scripts" / "supervise_phase18_historical_full.ps1").read_text(encoding="utf-8")
+    assert "[ValidateSet(60)] [int]$CheckIntervalSeconds = 60" in source
+    assert "[ValidateSet(3)] [int]$MaxConsecutiveRecoveries = 3" in source
+    assert "$backoffSeconds = @(60,120,300)" in source
+    assert "READ_ONLY_EARTH_ENGINE_API_TRANSIENT_RETRIES_EXHAUSTED" in source
+    assert "Invoke-ReconcileAndPreflight" in source
+    assert "'reconcile'" in source
+    assert "'preflight','--allow-existing-active'" in source
+    assert "start_phase18_historical_full_runner.ps1" in source
+    assert "run-stage3" not in source
+    assert "automatic_next_tranche_transition" in source
+    assert "SUPERVISOR_STOPPED_NON_RECOVERABLE_OR_UNKNOWN" in source
+    assert "SUPERVISOR_STOPPED_TRANCHE_COMPLETE" in source
+    assert "SUPERVISOR_STOPPED_DEADLINE" in source
+
+
+def test_auto_recovery_supervisor_allows_only_stale_quota_fixture(tmp_path):
+    events = [
+        {
+            "status": "PAUSED_STAGE3_QUOTA_GATE",
+            "stage_gates": {"3": "AUTHORIZED_TRANCHE3_RUNNING"},
+            "blocker": {"code": "QUOTA_EVIDENCE_STALE"},
+        }
+    ]
+    fixture = tmp_path / "quota_stale.json"
+    output = tmp_path / "quota_stale_result.json"
+    fixture.write_text(json.dumps({"events": events}), encoding="utf-8")
+    completed = subprocess.run(
+        [
+            "powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
+            str(ROOT / "scripts" / "supervise_phase18_historical_full.ps1"),
+            "-FixturePath", str(fixture), "-FixtureOutputPath", str(output),
+        ],
+        cwd=ROOT, capture_output=True, text=True, check=False,
+    )
+    assert completed.returncode == 0, completed.stderr
+    decision = json.loads(output.read_text(encoding="utf-8"))["decisions"][0]
+    assert decision == {
+        "classification": "QUOTA_EVIDENCE_STALE",
+        "action": "RECONCILE_REFRESH_PREFLIGHT_THEN_RESUME",
+        "backoff_seconds": 60,
+    }
+
+
+@pytest.mark.parametrize(
+    "code",
+    ["QUOTA_EXHAUSTION_OR_RESTRICTED", "QUOTA_AUTHORIZATION_FAILURE", "QUOTA_GATE_UNKNOWN"],
+)
+def test_auto_recovery_supervisor_refuses_nonstale_quota_fixtures(tmp_path, code):
+    fixture = tmp_path / f"{code}.json"
+    output = tmp_path / f"{code}.result.json"
+    fixture.write_text(
+        json.dumps({"events": [{
+            "status": "PAUSED_STAGE3_QUOTA_GATE",
+            "stage_gates": {"3": "AUTHORIZED_TRANCHE3_RUNNING"},
+            "blocker": {"code": code},
+        }]}),
+        encoding="utf-8",
+    )
+    completed = subprocess.run(
+        [
+            "powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
+            str(ROOT / "scripts" / "supervise_phase18_historical_full.ps1"),
+            "-FixturePath", str(fixture), "-FixtureOutputPath", str(output),
+        ],
+        cwd=ROOT, capture_output=True, text=True, check=False,
+    )
+    assert completed.returncode == 0, completed.stderr
+    decision = json.loads(output.read_text(encoding="utf-8"))["decisions"][0]
+    assert decision["classification"] == code
+    assert decision["action"] == "STOP_NON_RECOVERABLE_OR_UNKNOWN"
+
+
+def test_stage3_quota_failure_codes_are_fail_closed():
+    base = {
+        "fresh": True, "no_exhaustion_signal": True, "scope": True,
+        "required_budget": True, "project": True, "registration": True,
+        "quota_api": True, "read_only": True, "authorization": True,
+        "community_quota": True, "tier": True, "monitoring_unknown": True,
+        "monitoring_billing_limitation": True, "daily_cap": True,
+        "bounded_gate": True, "concurrency_contract": True,
+    }
+    refresh = {
+        "available": True, "status": True, "project": True, "scope": True,
+        "authorization": True, "base_evidence": True, "registration": True,
+        "monthly_quota": True, "daily_cap_present": True,
+        "monitoring_not_requeried": True, "strict_usage_unknown": True,
+        "no_quota_signal": True, "remote_identity": True,
+        "active_within_concurrency": True, "active_all_known": True,
+        "read_only": True, "fresh": True,
+    }
+    stale_base, stale_refresh = dict(base, fresh=False), dict(refresh, fresh=False)
+    assert runner._stage3_quota_failure_code(stale_base, stale_refresh) == "QUOTA_EVIDENCE_STALE"
+    assert runner._stage3_quota_failure_code(dict(base, no_exhaustion_signal=False), refresh) == "QUOTA_EXHAUSTION_OR_RESTRICTED"
+    assert runner._stage3_quota_failure_code(dict(base, authorization=False), refresh) == "QUOTA_AUTHORIZATION_FAILURE"
+    assert runner._stage3_quota_failure_code(base, dict(refresh, remote_identity=False)) == "QUOTA_GATE_UNKNOWN"
+
+
+def test_proactive_quota_refresh_runs_at_twenty_hours_without_restart(monkeypatch, tmp_path):
+    refresh_path = tmp_path / "quota.json"
+    calls = []
+    writes = []
+    monkeypatch.setattr(runner, "STAGE3_QUOTA_RUNTIME_REFRESH", refresh_path)
+    monkeypatch.setattr(
+        runner, "stage3_quota_verification",
+        lambda require_fresh=True: calls.append(("verify", require_fresh)) or {"status": "PASS"},
+    )
+    monkeypatch.setattr(
+        runner.stage3_quota_refresh, "refresh_runtime_quota",
+        lambda: calls.append(("refresh", True)) or {
+            "status": "PASS_STAGE3_NONCOMMERCIAL_RUNTIME_REFRESH",
+            "checked_at_utc": datetime.now(timezone.utc).isoformat(),
+        },
+    )
+    monkeypatch.setattr(runner, "save", lambda state: writes.append(copy.deepcopy(state)))
+
+    refresh_path.write_text(json.dumps({
+        "checked_at_utc": (datetime.now(timezone.utc) - timedelta(hours=19)).isoformat()
+    }), encoding="utf-8")
+    not_due_state = {}
+    not_due = runner.maybe_refresh_stage3_quota_evidence(not_due_state)
+    assert not_due["status"] == "ACTIVE_NOT_DUE"
+    assert not_due_state["stage3_proactive_quota_refresh"]["canonical_live_refresh_performed"] is False
+    assert calls == []
+
+    refresh_path.write_text(json.dumps({
+        "checked_at_utc": (datetime.now(timezone.utc) - timedelta(hours=20, seconds=1)).isoformat()
+    }), encoding="utf-8")
+    state = {}
+    result = runner.maybe_refresh_stage3_quota_evidence(state)
+    assert result["status"] == "REFRESHED"
+    assert calls == [("verify", False), ("refresh", True), ("verify", True)]
+    assert writes and state["last_proactive_quota_refresh"]["threshold_seconds"] == 20 * 60 * 60
+    assert state["stage3_proactive_quota_refresh"]["status"] == "REFRESHED_PASS"
+
+
+def test_quota_refresh_never_queries_cloud_monitoring_or_submits_exports():
+    source = (ROOT / "scripts" / "refresh_phase18_stage3_noncommercial_quota.py").read_text(encoding="utf-8")
+    assert "getProjectConfig" in source and "getTaskList" in source
+    assert "cloud_monitoring_query_performed\": False" in source
+    assert "google.cloud.monitoring" not in source
+    assert "Export." not in source and ".start()" not in source
+
+
+def test_runner_clamps_to_the_immutable_tranche3_deadline():
+    source = (ROOT / "scripts" / "run_phase18_historical_full.py").read_text(encoding="utf-8")
+    assert 'STAGE3_RUNTIME_SESSION = OUT / "historical_stage3_tranche3_runtime_session.json"' in source
+    assert "deadline = min(deadline, fixed_deadline)" in source
+    assert 'runtime_session.get("authorization_sha256")' in source
+
+
+def test_runner_reads_powershell_utf8_bom_session_artifacts(tmp_path):
+    artifact = tmp_path / "session.json"
+    artifact.write_bytes(b"\xef\xbb\xbf" + json.dumps({"status": "STARTED"}).encode("utf-8"))
+    assert runner.read_json(artifact) == {"status": "STARTED"}
+
+
+def test_supervisor_classifies_process_exit_and_refuses_memory_recovery(tmp_path):
+    events = [
+        {
+            "status": "CANONICAL_STAGE3_TRANCHE3_RUNNING",
+            "stage_gates": {"3": "AUTHORIZED_TRANCHE3_RUNNING"},
+            "blocker": None,
+            "launcher_exit_evidence": {"failure_class": "RESOURCE_MEMORY_FAILURE"},
+        }
+    ]
+    fixture = tmp_path / "memory_exit.json"
+    output = tmp_path / "memory_exit_result.json"
+    fixture.write_text(json.dumps({"events": events}), encoding="utf-8")
+    completed = subprocess.run(
+        [
+            "powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
+            str(ROOT / "scripts" / "supervise_phase18_historical_full.ps1"),
+            "-FixturePath", str(fixture), "-FixtureOutputPath", str(output),
+        ], cwd=ROOT, capture_output=True, text=True, check=False,
+    )
+    assert completed.returncode == 0, completed.stderr
+    decision = json.loads(output.read_text(encoding="utf-8"))["decisions"][0]
+    assert decision["classification"] == "RESOURCE_MEMORY_FAILURE"
+    assert decision["action"] == "STOP_NON_RECOVERABLE_OR_UNKNOWN"
+
+
+def test_supervisor_recovers_classified_transport_process_exit_fixture(tmp_path):
+    event = {
+        "status": "CANONICAL_STAGE3_TRANCHE3_RUNNING",
+        "stage_gates": {"3": "AUTHORIZED_TRANCHE3_RUNNING"},
+        "blocker": None,
+        "launcher_exit_evidence": {"failure_class": "TRANSIENT_TRANSPORT_PROCESS_EXIT"},
+    }
+    fixture = tmp_path / "transport_exit.json"
+    output = tmp_path / "transport_exit_result.json"
+    fixture.write_text(json.dumps({"events": [event] * 4}), encoding="utf-8")
+    completed = subprocess.run(
+        [
+            "powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
+            str(ROOT / "scripts" / "supervise_phase18_historical_full.ps1"),
+            "-FixturePath", str(fixture), "-FixtureOutputPath", str(output),
+        ], cwd=ROOT, capture_output=True, text=True, check=False,
+    )
+    assert completed.returncode == 0, completed.stderr
+    decisions = json.loads(output.read_text(encoding="utf-8"))["decisions"]
+    assert [item["backoff_seconds"] for item in decisions[:3]] == [60, 120, 300]
+    assert decisions[0]["classification"] == "CLASSIFIED_TRANSIENT_PROCESS_EXIT"
+    assert decisions[0]["action"] == "RECONCILE_PREFLIGHT_THEN_RESUME"
+    assert decisions[3]["action"] == "STOP_MAX_RECOVERIES"
+
+
+def test_monitor_exposes_supervisor_and_proactive_refresh_lifecycle():
+    source = (ROOT / "scripts" / "monitor_phase18_historical_full.ps1").read_text(encoding="utf-8")
+    assert "auto_recovery_supervisor_owner.json" in source
+    assert "auto_recovery_supervisor_state.json" in source
+    assert "Supervisor PID(s)" in source
+    assert "recovery count" in source and "last reason" in source
+    assert "Proactive refresh loop" in source
+
+
 def test_incomplete_chunked_download_retries_read_only_without_duplicate_eecu(monkeypatch, tmp_path):
     payload = b"cell_id\nCELL_1\n"
     downloads = []
@@ -258,6 +625,22 @@ def test_monitor_and_reconcile_are_submission_free():
     assert "run-stage" not in reconcile
 
 
+def test_stage3_monitor_resolves_active_tranche_without_hardcoded_scope():
+    monitor = (ROOT / "scripts/monitor_phase18_historical_full.ps1").read_text(encoding="utf-8")
+    assert "Resolve-ActiveStage3Authorization" in monitor
+    assert "active_stage3_authorization_sha256" in monitor
+    assert "^historical_stage3_tranche([0-9]+)_authorization\\.json$" in monitor
+    assert "Get-ActiveTrancheSnapshot" in monitor
+    assert "checkpoint_stage3_qc_completed" in monitor
+    assert "checkpoint_report_milestones" in monitor
+    assert "frozen order={2}" in monitor
+    assert "STAGE_3_CANONICAL_TRANCHE_{0}" in monitor
+    assert "historical_stage3_tranche2_authorization.json" not in monitor
+    assert "STAGE_3_CANONICAL_TRANCHE_2" not in monitor
+    assert "Stage 3 tranche-2 progress" not in monitor
+    assert "local checkpoint reports: 10/50/100/200/300" not in monitor
+
+
 def test_monitor_reports_execution_health_and_complete_stage2_accounting():
     source = (ROOT / "scripts/monitor_phase18_historical_full.ps1").read_text(encoding="utf-8")
     assert "EXECUTION_RUNNING" in source
@@ -363,6 +746,14 @@ def stage3_state_with_one_pending_authorized_task():
     state = copy.deepcopy(current_state())
     authorization = runner.stage3_tranche1_authorization(state)
     by_key = {task["task_key"]: task for task in state["tasks"]}
+    for key in authorization["authorized_task_keys"]:
+        task = by_key[key]
+        if task.get("remote_state") in runner.ACTIVE:
+            task.update({
+                "status": "PENDING", "remote_state": None, "attempts": 0,
+                "attempt_history": [], "task_id": None,
+                "batch_eecu_usage_seconds": None,
+            })
     candidate = by_key[authorization["authorized_task_keys"][-1]]
     candidate.update({
         "status": "PENDING",
@@ -543,11 +934,11 @@ def test_wrapper_targets_only_authorized_canonical_stage3_tranche():
     assert "78F048F83C675F598D8BD2F1405045CDA790D0D8AD743A1639A39CF2AEDE6D6C" in source
     assert "effective_internal_total_budget_eecu_s -ne 15000.0" in source
     assert "effective_incremental_stage2_budget_eecu_s -ne 500.0" in source
-    assert "APPROVED_CANONICAL_STAGE3_TRANCHE2" in source
+    assert "APPROVED_CANONICAL_STAGE3_TRANCHE3" in source
     assert "CANONICAL_ONE_LOGICAL_TASK_PER_PHYSICAL_EXPORT" in source
     assert "grouped_export_production_forbidden" in source
-    assert "incremental_stage3_tranche_budget_eecu_s -ne 2100.0" in source
-    assert "CANONICAL_STAGE3_TRANCHE2_COMPLETE_AWAITING_APPROVAL" in source
+    assert "incremental_stage3_tranche_budget_eecu_s -ne 6000.0" in source
+    assert "CANONICAL_STAGE3_TRANCHE3_COMPLETE_AWAITING_APPROVAL" in source
     assert "$action = 'run-stage1'" not in source
     assert "$action = 'run-stage2'" not in source
 
@@ -560,14 +951,14 @@ def test_canonical_stage3_tranche_authorization_is_exact_and_fail_closed():
     stage3_keys = [task["task_key"] for task in manifest()["tasks"] if int(task["stage"]) == 3]
     assert base["authorization_sha256"] == runner.EXPECTED_STAGE3_TRANCHE1_AUTHORIZATION
     assert authorization["resource_recovery_authorization_sha256"] == runner.EXPECTED_STAGE3_TRANCHE2_RESOURCE_RECOVERY_AUTHORIZATION
-    assert authorization["authorized_task_keys"] == stage3_keys[100:400]
+    assert authorization["authorized_task_keys"] == stage3_keys[400:900]
     assert authorization["grouped_export_production_forbidden"] is True
     assert authorization["automatic_next_tranche_transition"] is False
     assert authorization["remaining_stage3_tasks_authorized"] == 0
-    assert snapshot["authorized_tasks"] == 300
-    assert snapshot["incremental_budget_eecu_s"] == 3500
-    assert snapshot["historical_cumulative_ceiling_eecu_s"] == pytest.approx(3785.9745201468468)
-    assert snapshot["projected_tranche_eecu_s"] <= 3500
+    assert snapshot["authorized_tasks"] == 500
+    assert snapshot["incremental_budget_eecu_s"] == 6000
+    assert snapshot["historical_cumulative_ceiling_eecu_s"] == pytest.approx(6719.534594461322)
+    assert snapshot["projected_tranche_eecu_s"] <= 6000
     assert snapshot["full_run_conservative_projection_all_evidence_eecu_s"] <= 22000
 
 
@@ -697,7 +1088,7 @@ def test_tranche2_resource_recovery_overlay_is_pinned_and_preserves_safety():
     effective = runner.stage3_tranche2_resource_recovery_authorization(state)
     assert effective["base_authorization_sha256"] == runner.EXPECTED_STAGE3_TRANCHE1_AUTHORIZATION
     assert effective["resource_recovery_authorization_sha256"] == runner.EXPECTED_STAGE3_TRANCHE2_RESOURCE_RECOVERY_AUTHORIZATION
-    assert effective["incremental_stage3_tranche_budget_eecu_s"] == 3500
+    assert effective["incremental_stage3_tranche_budget_eecu_s"] == 6000
     assert effective["effective_internal_total_budget_eecu_s"] == 22000
     assert effective["per_attempt_planning_ceiling_eecu_s"] == 15
     assert effective["automatic_export_retry"] is False
@@ -768,10 +1159,10 @@ def test_stage3_runtime_recovery_overlay_is_pinned_and_fail_closed(monkeypatch):
         "URBANCOOL_RUNTIME_RECOVERY_AUTHORIZATION_SHA256",
         runner.EXPECTED_STAGE3_TRANCHE1_AUTHORIZATION,
     )
-    authorization = runner.stage3_runtime_recovery_authorization(6480, state)
+    authorization = runner.stage3_runtime_recovery_authorization(10080, state)
     assert authorization["authorization_sha256"] == runner.EXPECTED_STAGE3_TRANCHE1_AUTHORIZATION
-    assert authorization["authorized_tranche"] == 2
-    assert authorization["maximum_runtime_minutes"] == 6480
+    assert authorization["authorized_tranche"] == 3
+    assert authorization["maximum_runtime_minutes"] == 10080
     assert authorization["runtime_safety_gate_disabled"] is False
     assert authorization["automatic_next_tranche_transition"] is False
     assert authorization["remaining_stage3_tasks_authorized"] == 0
@@ -782,17 +1173,17 @@ def test_stage3_runtime_recovery_rejects_out_of_contract_envelope(monkeypatch):
         "URBANCOOL_RUNTIME_RECOVERY_AUTHORIZATION_SHA256",
         runner.EXPECTED_STAGE3_TRANCHE1_AUTHORIZATION,
     )
-    with pytest.raises(RuntimeError, match="between 1 and 6480"):
-        runner.stage3_runtime_recovery_authorization(6481, current_state())
+    with pytest.raises(RuntimeError, match="between 1 and 10080"):
+        runner.stage3_runtime_recovery_authorization(10081, current_state())
     assert runner.stage3_runtime_recovery_authorization(720, current_state()) is None
 
 
 def test_stage3_runtime_launcher_and_monitor_share_recovery_contract():
     launcher = (ROOT / "scripts/start_phase18_historical_full_runner.ps1").read_text(encoding="utf-8")
     monitor = (ROOT / "scripts/monitor_phase18_historical_full.ps1").read_text(encoding="utf-8")
-    assert "[ValidateRange(1, 6480)]" in launcher
-    assert "$MaxRuntimeMinutes = 6480" in launcher
-    assert "historical_stage3_tranche2_runtime_session.json" in launcher
+    assert "[ValidateRange(1, 10080)]" in launcher
+    assert "$MaxRuntimeMinutes = 10080" in launcher
+    assert "historical_stage3_tranche3_runtime_session.json" in launcher
     assert runner.EXPECTED_STAGE3_TRANCHE1_AUTHORIZATION in launcher
     assert "runtime_started_at_utc" in launcher
     assert "runtime_deadline_utc" in launcher
@@ -800,12 +1191,16 @@ def test_stage3_runtime_launcher_and_monitor_share_recovery_contract():
     assert "elapsed=" in monitor and "remaining=" in monitor
     assert "ETA suppressed" in monitor
     assert runner.EXPECTED_STAGE3_TRANCHE2_RESOURCE_RECOVERY_AUTHORIZATION in launcher
-    assert "preserve_original_runtime_deadline_utc" in launcher
+    assert "FIRST_TRANCHE3_LAUNCH_PLUS_168_HOURS_NO_RESET_ON_RESUME" in launcher
     assert "effective_internal_total_budget_eecu_s -ne 22000.0" in launcher
-    assert "effective_incremental_stage3_tranche_budget_eecu_s -ne 3500.0" in launcher
-    assert "effective_per_attempt_planning_reserve_eecu_s -ne 15.0" in launcher
-    assert "[Math]::Abs([double]$stage3Tranche2Recovery.effective_stage3_tranche_historical_cumulative_ceiling_eecu_s" in launcher
-    assert "historical_stage3_tranche2_resource_recovery_authorization.json" in monitor
+    assert "incremental_stage3_tranche_budget_eecu_s -ne 6000.0" in launcher
+    assert "per_attempt_planning_reserve_eecu_s -ne 15.0" in launcher
+    assert "[Math]::Abs([double]$stage3Authorization.stage3_tranche_historical_cumulative_ceiling_eecu_s" in launcher
+    assert "function Get-UrbanCoolFileSha256" in launcher
+    assert "Get-FileHash" not in launcher
+    assert "function ConvertTo-UrbanCoolUtc" in launcher
+    assert "ConvertTo-UrbanCoolUtc $priorTranche3Session.deadline_utc" in launcher
+    assert "first_started_at_utc" in launcher
 
 
 def test_runtime_reconciliation_reserve_and_duplicate_attempts_are_consistent():
@@ -823,8 +1218,11 @@ def test_runtime_reconciliation_reserve_and_duplicate_attempts_are_consistent():
     assert active <= 2
     snapshot = runner.stage3_tranche1_snapshot(state)
     assert snapshot["prospective_active_reserve_eecu_s"] == pytest.approx(active * 15.0)
-    assert snapshot["qc_completed_authorized_tasks"] == 30
-    assert sum(task["status"] == "PENDING" and task["attempts"] == 0 for task in scoped) == 270
+    expected_qc = sum(task["status"] == "QC_COMPLETED" for task in scoped)
+    expected_pending = sum(task["status"] == "PENDING" and task["attempts"] == 0 for task in scoped)
+    assert snapshot["qc_completed_authorized_tasks"] == expected_qc
+    assert snapshot["remaining_authorized_tasks"] == len(scoped) - expected_qc
+    assert expected_pending <= len(scoped) - expected_qc
 
 
 def test_resource_pause_state_is_stage_specific():
@@ -854,8 +1252,8 @@ def test_stage3_resource_gate_uses_exact_tranche_budget_and_reservation(monkeypa
     ok, reasons, details = runner.resource_gate(state, prospective=1, submission_task=candidate)
     assert ok, reasons
     stage3 = details["canonical_stage3_tranche1"]
-    assert stage3["incremental_budget_eecu_s"] == 3500
-    assert stage3["historical_cumulative_ceiling_eecu_s"] == pytest.approx(3785.9745201468468)
+    assert stage3["incremental_budget_eecu_s"] == 6000
+    assert stage3["historical_cumulative_ceiling_eecu_s"] == pytest.approx(6719.534594461322)
     assert stage3["effective_internal_total_budget_eecu_s"] == 22000
     expected_reserve = (stage3["active_authorized_tasks"] + 1) * 15
     assert stage3["prospective_active_reserve_eecu_s"] == pytest.approx(expected_reserve)

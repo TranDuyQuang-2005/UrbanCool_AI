@@ -18,13 +18,13 @@ $paths = [ordered]@{
     BoundedAuth  = Join-Path $report 'historical_stage2_noncommercial_bounded_authorization.json'
     RecoveryAuth = Join-Path $report 'historical_stage2_resource_recovery_authorization.json'
     Quota        = Join-Path $report 'historical_stage2_quota_verification_20261130.json'
-    Stage3Auth   = Join-Path $report 'historical_stage3_tranche2_authorization.json'
-    Stage3RecoveryAuth = Join-Path $report 'historical_stage3_tranche2_resource_recovery_authorization.json'
     Stage3Quota  = Join-Path $report 'historical_stage3_quota_verification_20261201.json'
     Stage3QuotaRefresh = Join-Path $report 'historical_stage3_noncommercial_runtime_quota_refresh.json'
     Preflight    = Join-Path $report 'historical_full_remote_preflight.json'
     Watchdog     = Join-Path $report 'historical_full_storage_watchdog.json'
     RunnerOwner  = Join-Path $report 'historical_full_runtime_logs\runner_mutex_owner.json'
+    SupervisorOwner = Join-Path $report 'historical_full_runtime_logs\auto_recovery_supervisor_owner.json'
+    SupervisorState = Join-Path $report 'historical_full_runtime_logs\auto_recovery_supervisor_state.json'
 }
 
 function Read-JsonSnapshot {
@@ -43,6 +43,59 @@ function Read-JsonSnapshot {
         }
     }
     throw "Cannot read stable JSON snapshot after 5 attempts: $LiteralPath. $lastError"
+}
+
+function Get-FileSha256 {
+    param([Parameter(Mandatory=$true)][string]$LiteralPath)
+    $stream = [System.IO.File]::OpenRead($LiteralPath)
+    $algorithm = [System.Security.Cryptography.SHA256]::Create()
+    try {
+        return ([System.BitConverter]::ToString($algorithm.ComputeHash($stream))).Replace('-', '').ToUpperInvariant()
+    } finally {
+        $algorithm.Dispose()
+        $stream.Dispose()
+    }
+}
+
+function Resolve-ActiveStage3Authorization {
+    param($State)
+    $candidates = New-Object System.Collections.Generic.List[object]
+    foreach ($file in @(Get-ChildItem -LiteralPath $report -File -Filter 'historical_stage3_tranche*_authorization.json')) {
+        if ($file.Name -notmatch '^historical_stage3_tranche([0-9]+)_authorization\.json$') { continue }
+        $document = Read-JsonSnapshot -LiteralPath $file.FullName
+        if ($null -eq $document -or $null -eq $document.authorized_task_keys) { continue }
+        $number = if ($null -ne $document.authorized_tranche) { [int]$document.authorized_tranche } else { [int]$Matches[1] }
+        $candidates.Add([pscustomobject]@{
+            Document = $document
+            Path = $file.FullName
+            Sha256 = Get-FileSha256 -LiteralPath $file.FullName
+            TrancheNumber = $number
+        })
+    }
+    if ($candidates.Count -eq 0) { return $null }
+    $activeHash = [string]$State.active_stage3_authorization_sha256
+    if (-not [string]::IsNullOrWhiteSpace($activeHash)) {
+        $match = @($candidates | Where-Object { $_.Sha256 -eq $activeHash } | Sort-Object TrancheNumber -Descending | Select-Object -First 1)
+        if ($match.Count -eq 1) { return $match[0] }
+    }
+    $sessionScope = [string]$State.runner_session.scope
+    if (-not [string]::IsNullOrWhiteSpace($sessionScope)) {
+        $match = @($candidates | Where-Object { [string]$_.Document.scope -eq $sessionScope } | Sort-Object TrancheNumber -Descending | Select-Object -First 1)
+        if ($match.Count -eq 1) { return $match[0] }
+    }
+    return @($candidates | Sort-Object TrancheNumber -Descending | Select-Object -First 1)[0]
+}
+
+function Get-ActiveTrancheSnapshot {
+    param($Container,[int]$TrancheNumber,[string]$AuthorizationSha256)
+    if ($null -eq $Container) { return $null }
+    $preferred = "canonical_stage3_tranche$TrancheNumber"
+    $property = $Container.PSObject.Properties[$preferred]
+    if ($null -ne $property -and $null -ne $property.Value) { return $property.Value }
+    foreach ($candidate in @($Container.PSObject.Properties | Where-Object { $_.Name -match '^canonical_stage3_tranche[0-9]+$' })) {
+        if ([string]$candidate.Value.authorization_sha256 -eq $AuthorizationSha256) { return $candidate.Value }
+    }
+    return $null
 }
 
 function Format-Number {
@@ -90,7 +143,7 @@ function Get-Stage2StartUtc {
 }
 
 function Show-Stage3MonitorSnapshot {
-    param($State,$Usage,$Manifest,$Stage3Auth,$Stage3RecoveryAuth,$Quota,$QuotaRefresh,$Preflight,$Watchdog,$RunnerOwner)
+    param($State,$Usage,$Manifest,$Stage3Auth,[string]$Stage3AuthorizationSha256,[int]$TrancheNumber,$Quota,$QuotaRefresh,$Preflight,$Watchdog,$RunnerOwner,$SupervisorOwner,$SupervisorState)
     $allTasks = @($State.tasks)
     $s1 = @($allTasks | Where-Object { [int]$_.stage -eq 1 })
     $s2 = @($allTasks | Where-Object { [int]$_.stage -eq 2 })
@@ -104,24 +157,16 @@ function Show-Stage3MonitorSnapshot {
     $tAttempts=($tranche | Measure-Object -Property attempts -Sum).Sum
     $tIntent=@($tranche|Where-Object{[string]$_.status -in @('SUBMISSION_INTENT','START_REQUESTED','SUBMISSION_AMBIGUOUS','ASSET_RECONCILIATION_REQUIRED')}).Count
     $active=$tRunning+$tReady
-    $snapshot=$Usage.canonical_stage3_tranche2
-    if($null -eq $snapshot){$snapshot=$Usage.canonical_stage3_tranche1}
-    # The base authorization document does not contain its own file hash.
-    # Compare the live ledger snapshot against the base hash recorded by the
-    # signed recovery overlay.  The former comparison with
-    # $Stage3Auth.authorization_sha256 compared against $null and therefore
-    # always fell back to the stale preflight snapshot.
-    $expectedBaseAuthorizationSha = [string]$Stage3RecoveryAuth.base_stage3_tranche2_authorization_sha256
-    $snapshotBaseAuthorizationSha = if($null -ne $snapshot.base_authorization_sha256){
-        [string]$snapshot.base_authorization_sha256
-    }else{
-        [string]$snapshot.authorization_sha256
-    }
-    if($null -eq $snapshot -or ([string]::IsNullOrWhiteSpace($expectedBaseAuthorizationSha) -eq $false -and $snapshotBaseAuthorizationSha -ne $expectedBaseAuthorizationSha)){
-        $snapshot=$Preflight.canonical_stage3_tranche2
-        if($null -eq $snapshot){$snapshot=$Preflight.canonical_stage3_tranche1}
-    }
+    $snapshot=Get-ActiveTrancheSnapshot -Container $Usage -TrancheNumber $TrancheNumber -AuthorizationSha256 $Stage3AuthorizationSha256
+    if($null -eq $snapshot){$snapshot=Get-ActiveTrancheSnapshot -Container $Preflight -TrancheNumber $TrancheNumber -AuthorizationSha256 $Stage3AuthorizationSha256}
+    if($null -eq $snapshot){throw "No accounting snapshot matches active Stage 3 tranche $TrancheNumber authorization $Stage3AuthorizationSha256"}
     $trancheTarget=[int]$Stage3Auth.authorized_task_count
+    $scopeStart=if($null -ne $Stage3Auth.checkpoint_stage3_qc_completed){[int]$Stage3Auth.checkpoint_stage3_qc_completed}else{0}
+    $manifestStage3=@($Manifest.tasks|Where-Object{[int]$_.stage -eq 3})
+    $expectedScope=@($manifestStage3|Select-Object -Skip $scopeStart -First $trancheTarget|ForEach-Object{[string]$_.task_key})
+    $actualScope=@($Stage3Auth.authorized_task_keys|ForEach-Object{[string]$_})
+    $scopeOrderExact=($actualScope.Count -eq $expectedScope.Count)
+    if($scopeOrderExact){for($i=0;$i -lt $actualScope.Count;$i++){if($actualScope[$i] -ne $expectedScope[$i]){$scopeOrderExact=$false;break}}}
     $allStage3Qc=Get-TaskCount $s3 'QC_COMPLETED'
     $historicalQc=Get-TaskCount $allTasks 'QC_COMPLETED'
 
@@ -129,10 +174,14 @@ function Show-Stage3MonitorSnapshot {
     $wrappers=@($allProcesses|Where-Object{$_.Name -eq 'powershell.exe' -and $_.CommandLine -match 'start_phase18_historical_full_runner\.ps1'})
     $workers=@($allProcesses|Where-Object{$_.Name -match '^python(w)?\.exe$' -and $_.CommandLine -match 'run_phase18_historical_full\.py'})
     $watchers=@($allProcesses|Where-Object{$_.Name -eq 'powershell.exe' -and $_.CommandLine -match 'watch_phase18_historical_storage\.ps1'})
+    $supervisors=@($allProcesses|Where-Object{$_.Name -eq 'powershell.exe' -and $_.CommandLine -match 'supervise_phase18_historical_full\.ps1'})
     if($wrappers.Count -eq 0 -and $null -ne $RunnerOwner.wrapper_pid){$pidValue=[int]$RunnerOwner.wrapper_pid;if(Get-Process -Id $pidValue -ErrorAction SilentlyContinue){$wrappers=@([pscustomobject]@{ProcessId=$pidValue})}}
     if($watchers.Count -eq 0 -and $null -ne $Watchdog.watchdog_pid){$pidValue=[int]$Watchdog.watchdog_pid;if(Get-Process -Id $pidValue -ErrorAction SilentlyContinue){$watchers=@([pscustomobject]@{ProcessId=$pidValue})}}
+    if($supervisors.Count -eq 0 -and $null -ne $SupervisorOwner.supervisor_pid){$pidValue=[int]$SupervisorOwner.supervisor_pid;if(Get-Process -Id $pidValue -ErrorAction SilentlyContinue){$supervisors=@([pscustomobject]@{ProcessId=$pidValue})}}
     $watchdogAge=$null;if($null -ne $Watchdog.checked_at_utc){try{$watchdogAge=[math]::Max(0,((Get-Date).ToUniversalTime()-([datetime]::Parse([string]$Watchdog.checked_at_utc)).ToUniversalTime()).TotalSeconds)}catch{}}
     $watchdogFresh=($watchers.Count -gt 0 -and $null -ne $watchdogAge -and $watchdogAge -le 65)
+    $supervisorAge=$null;if($null -ne $SupervisorState.checked_at_utc){try{$supervisorAge=[math]::Max(0,((Get-Date).ToUniversalTime()-([datetime]::Parse([string]$SupervisorState.checked_at_utc)).ToUniversalTime()).TotalSeconds)}catch{}}
+    $supervisorFresh=($supervisors.Count -gt 0 -and $null -ne $supervisorAge -and $supervisorAge -le 90)
     $runnerLive=($wrappers.Count -gt 0 -and ($workers.Count -gt 0 -or $watchdogFresh))
     if($tQc -ge $trancheTarget){$lifecycle='TRANCHE_COMPLETE_AWAITING_APPROVAL'}elseif($runnerLive){$lifecycle='EXECUTION_RUNNING'}elseif($active -gt 0){$lifecycle='EXECUTION_INTERRUPTED_REMOTE_ACTIVE'}elseif($tIntent -gt 0){$lifecycle='EXECUTION_INTERRUPTED_UNRESOLVED_SUBMISSION'}elseif([int]$tAttempts -eq 0){$lifecycle='PREPARED_NOT_STARTED'}else{$lifecycle='EXECUTION_INTERRUPTED'}
 
@@ -179,12 +228,12 @@ function Show-Stage3MonitorSnapshot {
     Write-Host ("Raw state={0}; liveness={1}; updated UTC={2}" -f $State.status,$lifecycle,$State.updated_at_utc)
     Write-Host ''
     Write-Host 'EXECUTION'
-    Write-Host '  Current execution stage: STAGE_3_CANONICAL_TRANCHE_2'
-    $effectiveGate=if($tQc -ge $trancheTarget){'TRANCHE2_PASS_AWAITING_APPROVAL'}elseif($runnerLive){'AUTHORIZED_TRANCHE2_RUNNING'}else{'AUTHORIZED_TRANCHE2_PREPARED'}
+    Write-Host ("  Current execution stage: STAGE_3_CANONICAL_TRANCHE_{0}" -f $TrancheNumber)
+    $effectiveGate=if($tQc -ge $trancheTarget){"TRANCHE${TrancheNumber}_PASS_AWAITING_APPROVAL"}elseif($runnerLive){"AUTHORIZED_TRANCHE${TrancheNumber}_RUNNING"}else{"AUTHORIZED_TRANCHE${TrancheNumber}_PREPARED"}
     Write-Host ("  Effective gates: Stage 1=PASS; Stage 2=PASS; Stage 3={0}; next tranche=LOCKED" -f $effectiveGate)
     Write-Host ("  Raw checkpoint Stage 3 gate (diagnostic): {0}" -f $State.stage_gates.'3')
     Write-Host ("  Stage 1 progress: {0}/36; Stage 2 progress: {1}/72" -f $s1Qc,$s2Qc)
-    Write-Host ("  Stage 3 tranche-2 progress: {0}/{1}; total Stage 3: {2}/1896" -f $tQc,$trancheTarget,$allStage3Qc)
+    Write-Host ("  Stage 3 tranche-{0} progress: {1}/{2}; total Stage 3: {3}/1896" -f $TrancheNumber,$tQc,$trancheTarget,$allStage3Qc)
     Write-Host ("  Tranche states: RUNNING={0}; READY={1}; SUBMITTED={2}; PENDING={3}; QC_COMPLETED={4}; FAILED_BLOCKED={5}; unresolved intent={6}" -f $tRunning,$tReady,$tSubmitted,$tPending,$tQc,$tFailed,$tIntent)
     Write-Host ("  Historical Full QC: {0}/2004; including canary: {1}/2016" -f $historicalQc,(12+$historicalQc))
     Write-Host ("  Runtime envelope: limit={0} min; elapsed={1} min; remaining={2} min; telemetry={3}" -f (Format-Number $runtimeLimitMinutes 'N0'),(Format-Number $runtimeElapsedMinutes 'N1'),(Format-Number $runtimeRemainingMinutes 'N1'),$runtimeTelemetry)
@@ -195,10 +244,12 @@ function Show-Stage3MonitorSnapshot {
     Write-Host ("  Bounded Community authorization: {0}; gate_pass={1}; registration={2}; monthly quota={3}" -f $bounded.status,$bounded.gate_pass,$Quota.project_config.registrationState,(Format-Number $Quota.effective_monthly_quota_eecu_s 'N0'))
     $refreshAge=$null;if($null -ne $QuotaRefresh.checked_at_utc){try{$refreshAge=[math]::Max(0,((Get-Date).ToUniversalTime()-([datetime]::Parse([string]$QuotaRefresh.checked_at_utc)).ToUniversalTime()).TotalSeconds)}catch{}}
     Write-Host ("  Runtime quota refresh: {0}; age={1}s; Cloud Monitoring queried={2}; quota/restricted failures={3}" -f $QuotaRefresh.status,(Format-Number $refreshAge 'N0'),$QuotaRefresh.cloud_monitoring_query_performed,$QuotaRefresh.quota_or_restricted_mode_failure_count)
-    Write-Host ("  Base authorization SHA-256: {0}; recovery overlay SHA-256: {1}; exact scope={2} task(s); grouped export=FORBIDDEN" -f $snapshot.authorization_sha256,$snapshot.resource_recovery_authorization_sha256,$Stage3Auth.authorized_task_count)
+    $proactive=$State.stage3_proactive_quota_refresh
+    Write-Host ("  Proactive refresh loop: {0}; checked={1}; evidence age={2}s; due in={3}s; live refresh performed={4}" -f $proactive.status,$proactive.checked_at_utc,(Format-Number $proactive.evidence_age_s 'N0'),(Format-Number $proactive.seconds_until_due 'N0'),$proactive.canonical_live_refresh_performed)
+    Write-Host ("  Active authorization SHA-256: {0}; exact scope={1} task(s); frozen order={2}; grouped export=FORBIDDEN" -f $Stage3AuthorizationSha256,$Stage3Auth.authorized_task_count,$scopeOrderExact)
     Write-Host ''
     Write-Host 'RESOURCE ACCOUNTING'
-    Write-Host ("  Effective internal budget: {0}; previous Stage 3 budget: {1}; original manifest budget: {2}" -f (Format-Number $Stage3RecoveryAuth.effective_internal_total_budget_eecu_s 'N0'),(Format-Number $Stage3RecoveryAuth.previous_effective_internal_total_budget_eecu_s 'N0'),(Format-Number $Manifest.additional_budget_eecu_s 'N0'))
+    Write-Host ("  Effective internal budget: {0}; active tranche budget: {1}; frozen-manifest legacy budget: {2}" -f (Format-Number $Stage3Auth.effective_internal_total_budget_eecu_s 'N0'),(Format-Number $Stage3Auth.incremental_stage3_tranche_budget_eecu_s 'N0'),(Format-Number $Manifest.additional_budget_eecu_s 'N0'))
     Write-Host ("  Tranche budget: {0}; used={1}; forecast={2}; remaining={3}; reserve={4}; headroom={5}" -f (Format-Number $snapshot.incremental_budget_eecu_s),(Format-Number $snapshot.tranche_eecu_used_s),(Format-Number $snapshot.projected_tranche_eecu_s),(Format-Number $snapshot.incremental_remaining_eecu_s),(Format-Number $snapshot.prospective_active_reserve_eecu_s),(Format-Number $snapshot.headroom_after_reserve_eecu_s))
     Write-Host ("  Planning reserve per active/prospective attempt: {0} EECU-s; hard attempt limit={1}" -f (Format-Number $snapshot.per_attempt_planning_reserve_eecu_s),$snapshot.planning_reserve_is_hard_attempt_limit)
     Write-Host ("  Historical cumulative projection/ceiling: {0}/{1}" -f (Format-Number $snapshot.projected_historical_cumulative_eecu_s),(Format-Number $snapshot.historical_cumulative_ceiling_eecu_s))
@@ -208,13 +259,19 @@ function Show-Stage3MonitorSnapshot {
     Write-Host ("  Canonical C depletion projection: warning only at C >= {0} GiB; rolling stop below {0} GiB. C warning/safe/emergency={1}/{2}/{3}; E minimum={4} GiB" -f $storagePolicy.c_depletion_projection_pause_below_gib,$storagePolicy.c_warning_gib,$storagePolicy.c_safe_pause_gib,$storagePolicy.c_emergency_pause_gib,$storagePolicy.e_safe_pause_gib)
     Write-Host ("  Remote concurrency: RUNNING={0}; READY={1}; active={2}; ceiling=2" -f $tRunning,$tReady,$active)
     Write-Host ("  Runner wrapper PID(s): {0}; worker PID(s): {1}; watchdog PID(s): {2}" -f (Format-PidList $wrappers),(Format-PidList $workers),(Format-PidList $watchers))
+    Write-Host ("  Supervisor PID(s): {0}; status={1}; heartbeat={2}; age={3}s; recovery count={4}; last reason={5}" -f (Format-PidList $supervisors),$SupervisorState.status,$SupervisorState.checked_at_utc,(Format-Number $supervisorAge 'N1'),$SupervisorState.consecutive_recoveries,$SupervisorState.last_recovery_reason)
+    Write-Host ("  Supervisor management: {0}" -f $(if($supervisorFresh -and $runnerLive){'ACTIVE_MANAGING_RUNNER'}elseif($supervisorFresh){'ACTIVE_NO_RUNNER'}else{'NOT_ACTIVE_OR_STALE'}))
     $watchdogDisplay=if($null -eq $Watchdog){'MISSING'}elseif($null -ne $watchdogAge -and $watchdogAge -gt 65){"$($Watchdog.status) / STALE"}else{[string]$Watchdog.status}
     Write-Host ("  Watchdog={0}; heartbeat={1}; age={2}s" -f $watchdogDisplay,$Watchdog.checked_at_utc,(Format-Number $watchdogAge 'N1'))
     Write-Host ("  Disk: C={0} GiB; E={1} GiB; runtime={2}" -f (Format-Number ($c.AvailableFreeSpace/1GB)),(Format-Number ($e.AvailableFreeSpace/1GB)),$env:URBANCOOL_RUNTIME_ROOT)
     Write-Host ''
     Write-Host 'THROUGHPUT / ETA'
     Write-Host ("  Wall-clock throughput={0} task/h; active remote throughput={1} task-runtime/h; elapsed={2} h" -f (Format-Number $wallThroughput),(Format-Number $activeThroughput),(Format-Number $elapsedHours))
-    Write-Host ("  ETA tranche={0}; ETA full Stage 3={1}; local checkpoint reports: 10/50/100/200/300" -f $etaTranche,$etaFull)
+    $configuredMilestones=@($Stage3Auth.checkpoint_report_milestones|ForEach-Object{[int]$_})
+    $writtenMilestones=@($configuredMilestones|Where-Object{Test-Path -LiteralPath (Join-Path $report ("historical_stage3_tranche{0}_checkpoint_{1:D3}.json" -f $TrancheNumber,$_))})
+    $configuredText=if($configuredMilestones.Count){$configuredMilestones -join '/'}else{'NONE'}
+    $writtenText=if($writtenMilestones.Count){$writtenMilestones -join '/'}else{'NONE'}
+    Write-Host ("  ETA tranche={0}; ETA full Stage 3={1}; checkpoint reports configured={2}; written={3}" -f $etaTranche,$etaFull,$configuredText,$writtenText)
 }
 
 function Show-MonitorSnapshot {
@@ -225,17 +282,18 @@ function Show-MonitorSnapshot {
     $boundedAuth = Read-JsonSnapshot -LiteralPath $paths.BoundedAuth
     $recoveryAuth = Read-JsonSnapshot -LiteralPath $paths.RecoveryAuth
     $quota       = Read-JsonSnapshot -LiteralPath $paths.Quota
-    $stage3Auth  = Read-JsonSnapshot -LiteralPath $paths.Stage3Auth
-    $stage3RecoveryAuth = Read-JsonSnapshot -LiteralPath $paths.Stage3RecoveryAuth
     $stage3Quota = Read-JsonSnapshot -LiteralPath $paths.Stage3Quota
     $stage3QuotaRefresh = Read-JsonSnapshot -LiteralPath $paths.Stage3QuotaRefresh
     $preflight    = Read-JsonSnapshot -LiteralPath $paths.Preflight
     $watchdog    = Read-JsonSnapshot -LiteralPath $paths.Watchdog
     $runnerOwner = Read-JsonSnapshot -LiteralPath $paths.RunnerOwner
+    $supervisorOwner = Read-JsonSnapshot -LiteralPath $paths.SupervisorOwner
+    $supervisorState = Read-JsonSnapshot -LiteralPath $paths.SupervisorState
 
     if ($null -eq $state) { throw "Execution state missing: $($paths.State)" }
-    if ($null -ne $stage3Auth) {
-        Show-Stage3MonitorSnapshot -State $state -Usage $usage -Manifest $manifest -Stage3Auth $stage3Auth -Stage3RecoveryAuth $stage3RecoveryAuth -Quota $stage3Quota -QuotaRefresh $stage3QuotaRefresh -Preflight $preflight -Watchdog $watchdog -RunnerOwner $runnerOwner
+    $activeStage3 = Resolve-ActiveStage3Authorization -State $state
+    if ($null -ne $activeStage3) {
+        Show-Stage3MonitorSnapshot -State $state -Usage $usage -Manifest $manifest -Stage3Auth $activeStage3.Document -Stage3AuthorizationSha256 $activeStage3.Sha256 -TrancheNumber $activeStage3.TrancheNumber -Quota $stage3Quota -QuotaRefresh $stage3QuotaRefresh -Preflight $preflight -Watchdog $watchdog -RunnerOwner $runnerOwner -SupervisorOwner $supervisorOwner -SupervisorState $supervisorState
         return
     }
 

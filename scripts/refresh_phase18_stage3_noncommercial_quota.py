@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import os
+import time
 import uuid
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
@@ -26,12 +27,18 @@ MANIFEST = OUT / "historical_full_execution_manifest.json"
 BASE = OUT / "historical_stage3_quota_verification_20261201.json"
 OUTPUT = OUT / "historical_stage3_noncommercial_runtime_quota_refresh.json"
 EXPECTED_BASE = "001D6987C78F121CA965F5E9173C618F079666AD5EF7F3D059EF42A6CD79D56D"
-EXPECTED_AUTH = "72F6361BB4695D0FD7BBCD6EAF1F787CB2A9483560B5B1FA562E62598FFE4E87"
+EXPECTED_AUTH = "0926E21E09B2E6FFE8B42061980A4840F9B4139A70A6E063C2B6423DA45725C5"
 ACTIVE = {"READY", "RUNNING"}
 QUOTA_TOKENS = (
     "quota", "restricted mode", "resource exhausted", "resource_exhausted",
     "too many requests", "http 403", "http 429", "status 403", "status 429",
 )
+TRANSIENT_TOKENS = (
+    "timed out", "timeout", "temporarily unavailable", "connection", "dns",
+    "failed to resolve", "name resolution", "getaddrinfo", "429", "502",
+    "503", "504", "reset by peer",
+)
+READ_ONLY_MAXIMUM_CALLS = 12
 
 
 def now() -> str:
@@ -57,7 +64,21 @@ def write(path: Path, value: dict) -> None:
     os.replace(temporary, path)
 
 
-def main() -> int:
+def _read_only_retry(callable_, *args):
+    """Bound retries for read-only probes; never retry an export operation."""
+    for call_number in range(1, READ_ONLY_MAXIMUM_CALLS + 1):
+        try:
+            return callable_(*args)
+        except Exception as exc:
+            retryable = any(token in str(exc).lower() for token in TRANSIENT_TOKENS)
+            if not retryable or call_number == READ_ONLY_MAXIMUM_CALLS:
+                raise
+            time.sleep(min(30, 2 ** min(call_number - 1, 5)))
+    raise AssertionError("unreachable")
+
+
+def refresh_runtime_quota() -> dict:
+    """Perform the canonical live read-only refresh and atomically persist it."""
     base_hash = sha256(BASE)
     base = read(BASE)
     state = read(STATE)
@@ -66,8 +87,8 @@ def main() -> int:
         raise RuntimeError(f"Stage 3 base quota evidence hash changed: {base_hash}")
 
     ee.Initialize(project=PROJECT)
-    config = ee.data.getProjectConfig()
-    remote = ee.data.getTaskList()
+    config = _read_only_retry(ee.data.getProjectConfig)
+    remote = _read_only_retry(ee.data.getTaskList)
     descriptions = {task["description"] for task in manifest["tasks"]}
     known_ids = {
         attempt.get("task_id")
@@ -127,7 +148,7 @@ def main() -> int:
         "checked_at_utc": now(),
         "mode": "READ_ONLY_EARTH_ENGINE_NO_CLOUD_MONITORING",
         "project": PROJECT,
-        "authorization_scope": "STAGE3_TRANCHE2",
+        "authorization_scope": "STAGE3_TRANCHE3",
         "stage3_authorization_sha256": EXPECTED_AUTH,
         "base_quota_evidence_sha256": base_hash,
         "registration_state": config.get("registrationState"),
@@ -154,6 +175,11 @@ def main() -> int:
         "credentials_logged": False,
     }
     write(OUTPUT, report)
+    return report
+
+
+def main() -> int:
+    report = refresh_runtime_quota()
     print(json.dumps({
         "status": report["status"],
         "registration": report["registration_state"],
@@ -162,7 +188,7 @@ def main() -> int:
         "cloud_monitoring_query_performed": False,
         "output": str(OUTPUT),
     }, indent=2))
-    return 0 if all(checks.values()) else 2
+    return 0 if report["status"] == "PASS_STAGE3_NONCOMMERCIAL_RUNTIME_REFRESH" else 2
 
 
 if __name__ == "__main__":

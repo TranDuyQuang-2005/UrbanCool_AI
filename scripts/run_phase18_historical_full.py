@@ -43,6 +43,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 import run_phase18_historical_canary as scientific
+import refresh_phase18_stage3_noncommercial_quota as stage3_quota_refresh
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -61,12 +62,13 @@ STAGE2_AUTHORIZATION = OUT / "historical_full_stage2_authorization.json"
 STAGE2_NONCOMMERCIAL_AUTHORIZATION = OUT / "historical_stage2_noncommercial_bounded_authorization.json"
 STAGE2_RESOURCE_RECOVERY_AUTHORIZATION = OUT / "historical_stage2_resource_recovery_authorization.json"
 STAGE2_QUOTA_VERIFICATION = OUT / "historical_stage2_quota_verification_20261130.json"
-STAGE3_TRANCHE1_AUTHORIZATION = OUT / "historical_stage3_tranche2_authorization.json"
-STAGE3_TRANCHE2_RESOURCE_RECOVERY_AUTHORIZATION = OUT / "historical_stage3_tranche2_resource_recovery_authorization.json"
+STAGE3_TRANCHE1_AUTHORIZATION = OUT / "historical_stage3_tranche3_authorization.json"
+STAGE3_TRANCHE2_RESOURCE_RECOVERY_AUTHORIZATION = STAGE3_TRANCHE1_AUTHORIZATION
 STAGE3_RUNTIME_RECOVERY_AUTHORIZATION = OUT / "historical_stage3_runtime_limit_recovery_authorization.json"
 STAGE3_RESOURCE_GATE_RECOVERY_AUTHORIZATION = OUT / "historical_stage3_resource_gate_recovery_authorization.json"
 STAGE3_QUOTA_VERIFICATION = OUT / "historical_stage3_quota_verification_20261201.json"
 STAGE3_QUOTA_RUNTIME_REFRESH = OUT / "historical_stage3_noncommercial_runtime_quota_refresh.json"
+STAGE3_RUNTIME_SESSION = OUT / "historical_stage3_tranche3_runtime_session.json"
 EMERGENCY_PAUSE = OUT / "HISTORICAL_FULL_EMERGENCY_PAUSE.json"
 STORAGE_STOP = OUT / "HISTORICAL_FULL_STORAGE_STOP.json"
 STORAGE_WATCHDOG = OUT / "historical_full_storage_watchdog.json"
@@ -92,8 +94,8 @@ EXPECTED_BOUNDED_STAGE1_AUTHORIZATION = "1D857945D45CD30D360DF0EAC95CA696A1DF62B
 EXPECTED_STAGE2_AUTHORIZATION = "CAEAD871CA77BE793FFCC5384394693217D87AC6244BEBFCDCADD0D5B715813F"
 EXPECTED_STAGE2_NONCOMMERCIAL_AUTHORIZATION = "70BCDBAC9D258B9B98613F6A326A676C8AAA598EDF9BA5B6C598362BF081CC45"
 EXPECTED_STAGE2_RESOURCE_RECOVERY_AUTHORIZATION = "78F048F83C675F598D8BD2F1405045CDA790D0D8AD743A1639A39CF2AEDE6D6C"
-EXPECTED_STAGE3_TRANCHE1_AUTHORIZATION = "72F6361BB4695D0FD7BBCD6EAF1F787CB2A9483560B5B1FA562E62598FFE4E87"
-EXPECTED_STAGE3_TRANCHE2_RESOURCE_RECOVERY_AUTHORIZATION = "044B7BAD6EFAEF4C305233AAE5D45BE28AE1FB0843B21ADFB547AA30CDC2E165"
+EXPECTED_STAGE3_TRANCHE1_AUTHORIZATION = "0926E21E09B2E6FFE8B42061980A4840F9B4139A70A6E063C2B6423DA45725C5"
+EXPECTED_STAGE3_TRANCHE2_RESOURCE_RECOVERY_AUTHORIZATION = EXPECTED_STAGE3_TRANCHE1_AUTHORIZATION
 EXPECTED_STAGE3_RUNTIME_RECOVERY_AUTHORIZATION = "BF62E9967AE9BE19550EB2C3CB9B944A2D2FA9B42F9C615B54E735555C68690E"
 EXPECTED_STAGE3_RESOURCE_GATE_RECOVERY_AUTHORIZATION = "38D8F1C2F8BF75351AA727DCAFBDBDA352D1B3018F63E7C603220AB95E24C69F"
 EXPECTED_STAGE3_QUOTA_BASE_EVIDENCE = "001D6987C78F121CA965F5E9173C618F079666AD5EF7F3D059EF42A6CD79D56D"
@@ -116,17 +118,18 @@ STAGE2_INCREMENTAL_BUDGET = 500.0
 STAGE2_CHECKPOINT_EECU = 44.773121774196625
 STAGE2_CUMULATIVE_CEILING = STAGE2_CHECKPOINT_EECU + STAGE2_INCREMENTAL_BUDGET
 STAGE2_TARGET_QC = 108
-STAGE3_TRANCHE1_TASKS = 300
-BASE_STAGE3_TRANCHE1_INCREMENTAL_BUDGET = 2100.0
-STAGE3_TRANCHE1_INCREMENTAL_BUDGET = 3500.0
-STAGE3_TRANCHE1_CHECKPOINT_EECU = 285.97452014684677
+STAGE3_TRANCHE1_TASKS = 500
+BASE_STAGE3_TRANCHE1_INCREMENTAL_BUDGET = 6000.0
+STAGE3_TRANCHE1_INCREMENTAL_BUDGET = 6000.0
+STAGE3_TRANCHE1_CHECKPOINT_EECU = 719.5345944613218
 BASE_STAGE3_TRANCHE1_CUMULATIVE_CEILING = STAGE3_TRANCHE1_CHECKPOINT_EECU + BASE_STAGE3_TRANCHE1_INCREMENTAL_BUDGET
 STAGE3_TRANCHE1_CUMULATIVE_CEILING = STAGE3_TRANCHE1_CHECKPOINT_EECU + STAGE3_TRANCHE1_INCREMENTAL_BUDGET
-STAGE3_TRANCHE1_TARGET_QC = 508
-STAGE3_TRANCHE1_MILESTONES = (10, 50, 100, 200, 300)
+STAGE3_TRANCHE1_TARGET_QC = 1008
+STAGE3_TRANCHE1_MILESTONES = (50, 100, 200, 300, 400, 500)
 DEFAULT_MAX_RUNTIME_MINUTES = 720
-RECOVERY_MAX_RUNTIME_MINUTES = 6480
+RECOVERY_MAX_RUNTIME_MINUTES = 10080
 STAGE2_QUOTA_MAX_AGE_SECONDS = 24 * 60 * 60
+STAGE3_QUOTA_PROACTIVE_REFRESH_SECONDS = 20 * 60 * 60
 COMMUNITY_MONTHLY_EECU_S = 540000.0
 TERMINAL = {"COMPLETED", "FAILED", "CANCELLED"}
 ACTIVE = {"READY", "RUNNING"}
@@ -209,7 +212,9 @@ def hash_values(values) -> str:
 
 
 def read_json(path: Path):
-    return json.loads(path.read_text(encoding="utf-8"))
+    # PowerShell 5.1 launcher/session artifacts contain a UTF-8 BOM;
+    # utf-8-sig also accepts the runner's BOM-free atomic JSON.
+    return json.loads(path.read_text(encoding="utf-8-sig"))
 
 
 def read_json_local_retry(path: Path, attempts: int = 8):
@@ -741,30 +746,29 @@ def stage2_resource_recovery_authorization(state: dict | None = None) -> dict:
 
 
 def stage3_tranche1_authorization(state: dict | None = None) -> dict:
-    """Validate the exact active 300-task canonical Stage-3 tranche overlay.
+    """Validate the exact active 500-task canonical Stage-3 tranche-3 scope.
 
-    The historical function name is retained to avoid a parallel execution
-    implementation; its pinned artifact and contract now represent tranche 2.
+    The historical function name is retained so tranche 3 continues through
+    the same reconciler, scheduler, QC and atomic checkpoint implementation.
     """
     if not STAGE3_TRANCHE1_AUTHORIZATION.exists():
-        raise RuntimeError("Canonical Stage 3 tranche-1 authorization artifact is missing")
+        raise RuntimeError("Canonical Stage 3 tranche-3 authorization artifact is missing")
     authorization_hash = sha256(STAGE3_TRANCHE1_AUTHORIZATION)
     authorization = read_json(STAGE3_TRANCHE1_AUTHORIZATION)
     manifest, manifest_hash = frozen_manifest()
     manifest_stage3 = [task for task in manifest["tasks"] if int(task["stage"]) == 3]
-    expected_prior_keys = [task["task_key"] for task in manifest_stage3[:100]]
-    expected_keys = [task["task_key"] for task in manifest_stage3[100:100 + STAGE3_TRANCHE1_TASKS]]
+    expected_prior_keys = [task["task_key"] for task in manifest_stage3[:400]]
+    expected_keys = [task["task_key"] for task in manifest_stage3[400:400 + STAGE3_TRANCHE1_TASKS]]
     authorized_keys = list(authorization.get("authorized_task_keys", []))
     checks = {
         "authorization_hash": authorization_hash == EXPECTED_STAGE3_TRANCHE1_AUTHORIZATION,
-        "status": authorization.get("status") == "APPROVED_CANONICAL_STAGE3_TRANCHE2",
+        "status": authorization.get("status") == "APPROVED_CANONICAL_STAGE3_TRANCHE3",
+        "scope": authorization.get("scope") == "CURRENT_CANONICAL_STAGE3_TRANCHE3_ONLY",
         "project": authorization.get("project") == PROJECT,
         "architecture": authorization.get("execution_architecture") == "CANONICAL_ONE_LOGICAL_TASK_PER_PHYSICAL_EXPORT",
         "grouped_forbidden": authorization.get("grouped_export_production_forbidden") is True,
         "manifest": authorization.get("manifest_sha256") == manifest_hash == EXPECTED_MANIFEST,
         "master": authorization.get("master_sha256") == EXPECTED_MASTER == cached_sha256(MASTER),
-        "annual_state": authorization.get("annual_2025_execution_state_sha256") == EXPECTED_ANNUAL_STATE == cached_sha256(ANNUAL_STATE),
-        "annual_registry": authorization.get("annual_2025_task_registry_sha256") == EXPECTED_ANNUAL_REGISTRY == cached_sha256(ANNUAL_REGISTRY),
         "scope_count": authorization.get("authorized_task_count") == len(authorized_keys) == STAGE3_TRANCHE1_TASKS,
         "scope_order": authorized_keys == expected_keys,
         "scope_hash": authorization.get("authorized_task_keys_sha256") == hash_values(authorized_keys),
@@ -772,17 +776,18 @@ def stage3_tranche1_authorization(state: dict | None = None) -> dict:
             authorization.get("checkpoint_completed_stage3_task_keys") == expected_prior_keys
             and authorization.get("checkpoint_completed_stage3_task_keys_sha256") == hash_values(expected_prior_keys)
         ),
-        "batch": authorization.get("authorized_batch_indices") == [4, 5, 6],
+        "batch": authorization.get("authorized_batch_indices") == [7, 8, 9, 10, 11],
         "concurrency": authorization.get("remote_concurrency_ceiling") == 2,
         "sequential_local": authorization.get("local_download_pyarrow_qc_mode") == "SEQUENTIAL",
         "one_attempt": authorization.get("maximum_attempts_per_task") == MAX_ATTEMPTS,
-        "no_export_retry": authorization.get("automatic_export_retry") is False,
-        "attempt_ceiling": float(authorization.get("per_attempt_planning_ceiling_eecu_s", -1)) == PER_ATTEMPT_EECU,
-        "incremental_budget": float(authorization.get("incremental_stage3_tranche_budget_eecu_s", -1)) == BASE_STAGE3_TRANCHE1_INCREMENTAL_BUDGET,
+        "no_export_retry": authorization.get("automatic_export_retry") is False and authorization.get("resubmission_forbidden") is True,
+        "attempt_reserve": float(authorization.get("per_attempt_planning_reserve_eecu_s", -1)) == STAGE3_TRANCHE2_PER_ATTEMPT_RESERVE_EECU,
+        "reserve_not_hard": authorization.get("planning_reserve_is_hard_attempt_limit") is False,
+        "incremental_budget": float(authorization.get("incremental_stage3_tranche_budget_eecu_s", -1)) == STAGE3_TRANCHE1_INCREMENTAL_BUDGET,
         "historical_checkpoint": math.isclose(float(authorization.get("checkpoint_historical_terminal_eecu_s", -1)), STAGE3_TRANCHE1_CHECKPOINT_EECU, rel_tol=0.0, abs_tol=1e-9),
-        "historical_ceiling": math.isclose(float(authorization.get("stage3_tranche_historical_cumulative_ceiling_eecu_s", -1)), BASE_STAGE3_TRANCHE1_CUMULATIVE_CEILING, rel_tol=0.0, abs_tol=1e-9),
-        "total_budget": float(authorization.get("effective_internal_total_budget_eecu_s", -1)) == PREVIOUS_STAGE3_TOTAL_EECU,
-        "projection_preserved": authorization.get("preserve_conservative_projection_formula") is True,
+        "historical_ceiling": math.isclose(float(authorization.get("stage3_tranche_historical_cumulative_ceiling_eecu_s", -1)), STAGE3_TRANCHE1_CUMULATIVE_CEILING, rel_tol=0.0, abs_tol=1e-9),
+        "total_budget": float(authorization.get("effective_internal_total_budget_eecu_s", -1)) == TOTAL_EECU,
+        "projection_preserved": authorization.get("conservative_projection_formula_unchanged") is True,
         "registration": authorization.get("required_registration_state") == "REGISTERED_NOT_COMMERCIALLY",
         "monthly_quota": float(authorization.get("required_monthly_quota_eecu_s", -1)) == COMMUNITY_MONTHLY_EECU_S,
         "usage_unknown": authorization.get("strict_current_month_usage_eecu_s") is None and authorization.get("strict_remaining_monthly_quota_eecu_s") is None,
@@ -792,9 +797,16 @@ def stage3_tranche1_authorization(state: dict | None = None) -> dict:
         "stop_target": authorization.get("stop_at_historical_qc_completed") == STAGE3_TRANCHE1_TARGET_QC and authorization.get("stop_at_tranche_qc_completed") == STAGE3_TRANCHE1_TASKS,
         "no_next_tranche": authorization.get("automatic_next_tranche_transition") is False and authorization.get("remaining_stage3_tasks_authorized") == 0,
         "milestones": tuple(authorization.get("checkpoint_report_milestones", [])) == STAGE3_TRANCHE1_MILESTONES,
-        "runtime": authorization.get("maximum_runtime_minutes") == 6480 and authorization.get("runtime_safety_gate_disabled") is False,
-        "science": authorization.get("c0_qa5_contract_preserved") is True and authorization.get("c1_c2_research_only") is True and authorization.get("frozen_scientific_graph_preserved") is True,
-        "restrictions": authorization.get("blind_2026_forbidden") is True and authorization.get("model_training_forbidden") is True and authorization.get("phase19_forbidden") is True,
+        "runtime": authorization.get("maximum_runtime_minutes") == RECOVERY_MAX_RUNTIME_MINUTES and authorization.get("runtime_deadline_policy") == "FIRST_TRANCHE3_LAUNCH_PLUS_168_HOURS_NO_RESET_ON_RESUME" and authorization.get("runtime_safety_gate_disabled") is False,
+        "restrictions": (
+            authorization.get("frozen_manifest_mutation_forbidden") is True
+            and authorization.get("scientific_graph_mutation_forbidden") is True
+            and authorization.get("master_dataset_mutation_forbidden") is True
+            and authorization.get("annual_2025_mutation_forbidden") is True
+            and authorization.get("blind_2026_forbidden") is True
+            and authorization.get("model_training_forbidden") is True
+            and authorization.get("phase19_forbidden") is True
+        ),
     }
     if state is not None:
         by_key = {task["task_key"]: task for task in state["tasks"]}
@@ -808,106 +820,53 @@ def stage3_tranche1_authorization(state: dict | None = None) -> dict:
             "stage12_complete": all(task["status"] == "QC_COMPLETED" and int(task.get("attempts") or 0) == 1 for task in stage1 + stage2),
             "checkpoint_completed": all(task["status"] == "QC_COMPLETED" and int(task.get("attempts") or 0) == 1 for task in stage1 + stage2 + prior_stage3),
             "checkpoint_accounting": all(value is not None for value in checkpoint_values) and math.isclose(sum(float(value) for value in checkpoint_values), STAGE3_TRANCHE1_CHECKPOINT_EECU, rel_tol=0.0, abs_tol=1e-9),
-            "scope_identity": all(key in by_key and int(by_key[key]["stage"]) == 3 and int(by_key[key]["batch_index"]) in {4, 5, 6} for key in authorized_keys),
+            "scope_identity": all(key in by_key and int(by_key[key]["stage"]) == 3 and int(by_key[key]["batch_index"]) in {7, 8, 9, 10, 11} for key in authorized_keys),
             "outside_scope_pristine": all(task["status"] == "PENDING" and int(task.get("attempts") or 0) == 0 for task in stage3_after),
         })
     if not all(checks.values()):
-        raise RuntimeError(f"Canonical Stage 3 tranche-2 authorization contract failed: {checks}")
+        raise RuntimeError(f"Canonical Stage 3 tranche-3 authorization contract failed: {checks}")
     authorization["authorization_sha256"] = authorization_hash
     return authorization
 
 
 def stage3_tranche2_resource_recovery_authorization(state: dict | None = None) -> dict:
-    """Validate the immutable resource-envelope overlay for active tranche 2.
-
-    The base authorization continues to pin task identity, order, scientific
-    graph and retry policy.  This overlay changes only the planning reserve and
-    resource envelopes approved after the 30-task accounting checkpoint.
-    """
+    """Return the pinned tranche-3 resource contract (compatibility name)."""
     base = stage3_tranche1_authorization(state)
-    if not STAGE3_TRANCHE2_RESOURCE_RECOVERY_AUTHORIZATION.exists():
-        raise RuntimeError("Stage 3 tranche-2 resource recovery authorization is missing")
-    authorization_hash = sha256(STAGE3_TRANCHE2_RESOURCE_RECOVERY_AUTHORIZATION)
-    authorization = read_json(STAGE3_TRANCHE2_RESOURCE_RECOVERY_AUTHORIZATION)
     checks = {
-        "authorization_hash": authorization_hash == EXPECTED_STAGE3_TRANCHE2_RESOURCE_RECOVERY_AUTHORIZATION,
-        "status": authorization.get("status") == "APPROVED_STAGE3_TRANCHE2_RESOURCE_ENVELOPE_RECOVERY",
-        "project": authorization.get("project") == PROJECT,
-        "scope": authorization.get("scope") == "CURRENT_CANONICAL_STAGE3_TRANCHE2_ONLY",
-        "base_authorization": authorization.get("base_stage3_tranche2_authorization_sha256") == base["authorization_sha256"],
-        "manifest": authorization.get("manifest_sha256") == EXPECTED_MANIFEST,
-        "master": authorization.get("master_sha256") == EXPECTED_MASTER,
-        "task_count": authorization.get("authorized_task_count") == STAGE3_TRANCHE1_TASKS,
-        "task_scope_hash": authorization.get("authorized_task_keys_sha256") == base.get("authorized_task_keys_sha256"),
-        "checkpoint_qc": authorization.get("checkpoint_tranche_qc_completed") == 30 and authorization.get("checkpoint_historical_qc_completed") == 238,
-        "checkpoint_accounting": math.isclose(float(authorization.get("checkpoint_tranche_terminal_eecu_s", -1)), 52.53016009926796, rel_tol=0.0, abs_tol=1e-9),
-        "prior_budget": float(authorization.get("previous_incremental_stage3_tranche_budget_eecu_s", -1)) == BASE_STAGE3_TRANCHE1_INCREMENTAL_BUDGET,
-        "effective_budget": float(authorization.get("effective_incremental_stage3_tranche_budget_eecu_s", -1)) == STAGE3_TRANCHE1_INCREMENTAL_BUDGET,
-        "effective_total": float(authorization.get("effective_internal_total_budget_eecu_s", -1)) == TOTAL_EECU,
-        "effective_ceiling": math.isclose(float(authorization.get("effective_stage3_tranche_historical_cumulative_ceiling_eecu_s", -1)), STAGE3_TRANCHE1_CUMULATIVE_CEILING, rel_tol=0.0, abs_tol=1e-9),
-        "planning_reserve": float(authorization.get("effective_per_attempt_planning_reserve_eecu_s", -1)) == STAGE3_TRANCHE2_PER_ATTEMPT_RESERVE_EECU,
-        "reserve_not_hard_limit": authorization.get("planning_reserve_is_hard_attempt_limit") is False,
-        "actual_accounting_preserved": authorization.get("actual_terminal_eecu_remains_fully_accounted") is True,
-        "projection_preserved": authorization.get("conservative_projection_formula_unchanged") is True,
-        "max_forensic": (
-            authorization.get("maximum_attempt_forensic", {}).get("task_key") == "P18HIST_OBS_202203_C024"
-            and authorization.get("maximum_attempt_forensic", {}).get("operation_id") == "H45QQCZD6U5PGIGW7K6NMOE7"
-            and math.isclose(float(authorization.get("maximum_observed_attempt_eecu_s", -1)), 10.12497615814209, rel_tol=0.0, abs_tol=1e-9)
-            and authorization.get("maximum_attempt_forensic", {}).get("accounting_duplicate_detected") is False
-            and authorization.get("maximum_attempt_forensic", {}).get("metadata_mismatch_detected") is False
-        ),
-        "concurrency": authorization.get("remote_concurrency_ceiling") == 2,
-        "one_attempt": authorization.get("maximum_attempts_per_task") == MAX_ATTEMPTS,
-        "no_retry": authorization.get("automatic_export_retry") is False and authorization.get("resubmission_forbidden") is True,
-        "runtime_safety": authorization.get("runtime_safety_gate_disabled") is False,
-        "stop_target": authorization.get("stop_at_tranche_qc_completed") == STAGE3_TRANCHE1_TASKS and authorization.get("stop_at_historical_qc_completed") == STAGE3_TRANCHE1_TARGET_QC,
-        "next_tranche_locked": authorization.get("automatic_next_tranche_transition") is False and authorization.get("remaining_stage3_tasks_authorized") == 0,
-        "billing_disabled": authorization.get("billing_must_remain_disabled") is True,
-        "restrictions": (
-            authorization.get("frozen_manifest_mutation_forbidden") is True
-            and authorization.get("scientific_graph_mutation_forbidden") is True
-            and authorization.get("qa_policy_mutation_forbidden") is True
-            and authorization.get("accounting_reset_forbidden") is True
-            and authorization.get("registry_reset_forbidden") is True
-            and authorization.get("blind_2026_forbidden") is True
-            and authorization.get("model_training_forbidden") is True
-            and authorization.get("phase19_forbidden") is True
-        ),
+        "authorization_hash": base["authorization_sha256"] == EXPECTED_STAGE3_TRANCHE1_AUTHORIZATION,
+        "effective_budget": float(base.get("incremental_stage3_tranche_budget_eecu_s", -1)) == STAGE3_TRANCHE1_INCREMENTAL_BUDGET,
+        "effective_total": float(base.get("effective_internal_total_budget_eecu_s", -1)) == TOTAL_EECU,
+        "effective_ceiling": math.isclose(float(base.get("stage3_tranche_historical_cumulative_ceiling_eecu_s", -1)), STAGE3_TRANCHE1_CUMULATIVE_CEILING, rel_tol=0.0, abs_tol=1e-9),
+        "planning_reserve": float(base.get("per_attempt_planning_reserve_eecu_s", -1)) == STAGE3_TRANCHE2_PER_ATTEMPT_RESERVE_EECU,
+        "reserve_not_hard_limit": base.get("planning_reserve_is_hard_attempt_limit") is False,
+        "projection_preserved": base.get("conservative_projection_formula_unchanged") is True,
+        "concurrency": base.get("remote_concurrency_ceiling") == 2,
+        "one_attempt": base.get("maximum_attempts_per_task") == MAX_ATTEMPTS,
+        "no_retry": base.get("automatic_export_retry") is False and base.get("resubmission_forbidden") is True,
+        "runtime_safety": base.get("runtime_safety_gate_disabled") is False,
+        "stop_target": base.get("stop_at_tranche_qc_completed") == STAGE3_TRANCHE1_TASKS and base.get("stop_at_historical_qc_completed") == STAGE3_TRANCHE1_TARGET_QC,
+        "next_tranche_locked": base.get("automatic_next_tranche_transition") is False and base.get("remaining_stage3_tasks_authorized") == 0,
+        "billing_disabled": base.get("billing_must_remain_disabled") is True,
     }
-    if state is not None:
-        authorized_keys = set(base["authorized_task_keys"])
-        tasks = [task for task in state["tasks"] if task["task_key"] in authorized_keys]
-        first_checkpoint = tasks[:30]
-        checkpoint_values = [terminal_eecu(task) for task in first_checkpoint]
-        remote_ids = [task.get("task_id") for task in state["tasks"] if task.get("task_id")]
-        forensic = next((task for task in tasks if task["task_key"] == "P18HIST_OBS_202203_C024"), None)
-        checks.update({
-            "checkpoint_tasks_preserved": len(first_checkpoint) == 30 and all(task.get("status") == "QC_COMPLETED" and int(task.get("attempts") or 0) == 1 for task in first_checkpoint),
-            "checkpoint_eecu_preserved": all(value is not None for value in checkpoint_values) and math.isclose(sum(float(value) for value in checkpoint_values), 52.53016009926796, rel_tol=0.0, abs_tol=1e-9),
-            "no_duplicate_remote_ids": len(remote_ids) == len(set(remote_ids)),
-            "forensic_task_preserved": forensic is not None and forensic.get("task_id") == "H45QQCZD6U5PGIGW7K6NMOE7" and len(forensic.get("attempt_history", [])) == 1 and math.isclose(float(terminal_eecu(forensic) or -1), 10.12497615814209, rel_tol=0.0, abs_tol=1e-9),
-            "scope_attempts_bounded": all(int(task.get("attempts") or 0) <= 1 for task in tasks),
-        })
-    launcher_hash = os.environ.get("URBANCOOL_STAGE3_TRANCHE2_RESOURCE_RECOVERY_AUTHORIZATION_SHA256")
+    launcher_hash = os.environ.get("URBANCOOL_STAGE3_TRANCHE3_AUTHORIZATION_SHA256")
     if launcher_hash is not None:
-        checks["launcher_overlay_hash"] = launcher_hash == authorization_hash
+        checks["launcher_authorization_hash"] = launcher_hash == base["authorization_sha256"]
     if not all(checks.values()):
-        raise RuntimeError(f"Stage 3 tranche-2 resource recovery authorization contract failed: {checks}")
+        raise RuntimeError(f"Stage 3 tranche-3 resource authorization contract failed: {checks}")
     effective = dict(base)
     effective.update({
         "base_authorization_sha256": base["authorization_sha256"],
-        "resource_recovery_authorization_sha256": authorization_hash,
+        "resource_recovery_authorization_sha256": base["authorization_sha256"],
         "incremental_stage3_tranche_budget_eecu_s": STAGE3_TRANCHE1_INCREMENTAL_BUDGET,
         "stage3_tranche_historical_cumulative_ceiling_eecu_s": STAGE3_TRANCHE1_CUMULATIVE_CEILING,
         "effective_internal_total_budget_eecu_s": TOTAL_EECU,
         "per_attempt_planning_ceiling_eecu_s": STAGE3_TRANCHE2_PER_ATTEMPT_RESERVE_EECU,
-        "preserve_original_runtime_deadline_utc": authorization.get("preserve_original_runtime_deadline_utc"),
     })
     return effective
 
 
 def stage3_runtime_recovery_authorization(max_runtime_minutes: int, state: dict | None = None) -> dict | None:
-    """Validate the user-approved 108-hour envelope for active tranche 2.
+    """Validate the user-approved 168-hour envelope for active tranche 3.
 
     The normal 720-minute safety limit remains the default.  A larger value
     requires both a pinned overlay and a launcher-provided hash, so invoking
@@ -926,10 +885,10 @@ def stage3_runtime_recovery_authorization(max_runtime_minutes: int, state: dict 
     checks = {
         "authorization_hash": authorization_hash == EXPECTED_STAGE3_TRANCHE1_AUTHORIZATION,
         "launcher_hash": launcher_hash == EXPECTED_STAGE3_TRANCHE1_AUTHORIZATION,
-        "status": authorization.get("status") == "APPROVED_CANONICAL_STAGE3_TRANCHE2",
+        "status": authorization.get("status") == "APPROVED_CANONICAL_STAGE3_TRANCHE3",
         "project": authorization.get("project") == PROJECT,
         "task_count": authorization.get("authorized_task_count") == STAGE3_TRANCHE1_TASKS,
-        "batches": authorization.get("authorized_batch_indices") == [4, 5, 6],
+        "batches": authorization.get("authorized_batch_indices") == [7, 8, 9, 10, 11],
         "recovery_limit": authorization.get("maximum_runtime_minutes") == RECOVERY_MAX_RUNTIME_MINUTES,
         "requested_limit": max_runtime_minutes <= int(authorization.get("maximum_runtime_minutes", 0)),
         "safety_preserved": authorization.get("runtime_safety_gate_disabled") is False,
@@ -949,7 +908,7 @@ def stage3_runtime_recovery_authorization(max_runtime_minutes: int, state: dict 
         ),
     }
     if not all(checks.values()):
-        raise RuntimeError(f"Stage 3 tranche-2 runtime authorization contract failed: {checks}")
+        raise RuntimeError(f"Stage 3 tranche-3 runtime authorization contract failed: {checks}")
     return authorization
 
 
@@ -1101,6 +1060,50 @@ def stage2_quota_verification(require_fresh: bool = True) -> dict:
     return evidence
 
 
+class Stage3QuotaGateError(RuntimeError):
+    """Typed fail-closed quota gate used by the runner and supervisor evidence."""
+
+    def __init__(self, code: str, message: str, operands: dict):
+        super().__init__(message)
+        self.code = code
+        self.operands = operands
+
+
+def _stage3_quota_failure_code(
+    noncommercial: dict, refresh_checks: dict
+) -> str:
+    if (
+        noncommercial.get("no_exhaustion_signal") is False
+        or refresh_checks.get("no_quota_signal") is False
+    ):
+        return "QUOTA_EXHAUSTION_OR_RESTRICTED"
+    authorization_keys = {
+        "scope", "required_budget", "project", "registration", "quota_api",
+        "read_only", "authorization", "community_quota", "tier",
+        "monitoring_unknown", "monitoring_billing_limitation", "daily_cap",
+        "bounded_gate", "concurrency_contract",
+    }
+    refresh_authorization_keys = {
+        "available", "project", "scope", "authorization", "base_evidence",
+        "registration", "monthly_quota", "daily_cap_present",
+        "monitoring_not_requeried", "strict_usage_unknown", "read_only",
+    }
+    if any(noncommercial.get(key) is False for key in authorization_keys):
+        return "QUOTA_AUTHORIZATION_FAILURE"
+    if any(refresh_checks.get(key) is False for key in refresh_authorization_keys):
+        return "QUOTA_AUTHORIZATION_FAILURE"
+    non_fresh = {key: value for key, value in noncommercial.items() if key != "fresh"}
+    refresh_non_fresh = {key: value for key, value in refresh_checks.items() if key != "fresh"}
+    if (
+        noncommercial.get("fresh") is False
+        and refresh_checks.get("fresh") is False
+        and all(non_fresh.values())
+        and all(refresh_non_fresh.values())
+    ):
+        return "QUOTA_EVIDENCE_STALE"
+    return "QUOTA_GATE_UNKNOWN"
+
+
 def stage3_quota_verification(require_fresh: bool = True) -> dict:
     """Validate Stage-3 tranche quota evidence without claiming unknown usage."""
     authorization = stage3_tranche2_resource_recovery_authorization()
@@ -1124,7 +1127,7 @@ def stage3_quota_verification(require_fresh: bool = True) -> dict:
             "available": True,
             "status": refresh.get("status") == "PASS_STAGE3_NONCOMMERCIAL_RUNTIME_REFRESH",
             "project": refresh.get("project") == PROJECT,
-            "scope": refresh.get("authorization_scope") == "STAGE3_TRANCHE2",
+            "scope": refresh.get("authorization_scope") == "STAGE3_TRANCHE3",
             "authorization": refresh.get("stage3_authorization_sha256") == EXPECTED_STAGE3_TRANCHE1_AUTHORIZATION,
             "base_evidence": (
                 refresh.get("base_quota_evidence_sha256") == EXPECTED_STAGE3_QUOTA_BASE_EVIDENCE
@@ -1154,7 +1157,7 @@ def stage3_quota_verification(require_fresh: bool = True) -> dict:
     bounded = evidence.get("noncommercial_bounded_authorization_evidence", {})
     operations = evidence.get("visible_batch_operation_usage_lower_bound", {})
     common = {
-        "scope": refresh is not None and refresh.get("authorization_scope") == "STAGE3_TRANCHE2",
+        "scope": refresh is not None and refresh.get("authorization_scope") == "STAGE3_TRANCHE3",
         "required_budget": float(authorization.get("incremental_stage3_tranche_budget_eecu_s", -1)) == STAGE3_TRANCHE1_INCREMENTAL_BUDGET,
         "project": evidence.get("project") == PROJECT,
         "registration": evidence.get("project_config", {}).get("registrationState") == "REGISTERED_NOT_COMMERCIALLY" and evidence.get("registration_pass") is True,
@@ -1197,12 +1200,81 @@ def stage3_quota_verification(require_fresh: bool = True) -> dict:
     evidence["strict_runner_checks"] = strict
     evidence["runner_checks"] = noncommercial
     if not all(noncommercial.values()):
-        raise RuntimeError(
-            "Stage 3 quota verification is locked or stale under both strict and "
-            f"bounded Community contracts: strict={strict}; noncommercial={noncommercial}"
+        code = _stage3_quota_failure_code(noncommercial, refresh_checks)
+        raise Stage3QuotaGateError(
+            code,
+            "Stage 3 quota verification failed its bounded Community contract "
+            f"({code})",
+            {
+                "strict": strict,
+                "noncommercial": noncommercial,
+                "runtime_refresh": refresh_checks,
+                "base_evidence_age_s": age_s,
+                "runtime_refresh_age_s": (
+                    refresh.get("verification_age_s") if refresh is not None else None
+                ),
+            },
         )
     evidence["runner_authorization_mode"] = "AUTHORIZED_NONCOMMERCIAL_MONITORING_UNAVAILABLE"
     return evidence
+
+
+def maybe_refresh_stage3_quota_evidence(state: dict, force_if_stale: bool = False) -> dict:
+    """Refresh at 20h using the canonical live probe, without restarting."""
+    try:
+        current = read_json(STAGE3_QUOTA_RUNTIME_REFRESH)
+        checked = datetime.fromisoformat(
+            str(current.get("checked_at_utc", "")).replace("Z", "+00:00")
+        )
+        age_s = (datetime.now(timezone.utc) - checked).total_seconds()
+    except (FileNotFoundError, KeyError, TypeError, ValueError, json.JSONDecodeError):
+        age_s = float("inf")
+    checked_now = now()
+    if not force_if_stale and age_s < STAGE3_QUOTA_PROACTIVE_REFRESH_SECONDS:
+        result = {
+            "status": "ACTIVE_NOT_DUE",
+            "checked_at_utc": checked_now,
+            "evidence_age_s": age_s,
+            "threshold_seconds": STAGE3_QUOTA_PROACTIVE_REFRESH_SECONDS,
+            "seconds_until_due": max(
+                0.0, STAGE3_QUOTA_PROACTIVE_REFRESH_SECONDS - age_s
+            ),
+            "canonical_live_refresh_performed": False,
+        }
+        state["stage3_proactive_quota_refresh"] = result
+        return result
+
+    # Validate every non-fresh operand before making the live read-only probe.
+    # This makes stale evidence recoverable while auth/quota/unknown failures
+    # remain hard stops.
+    stage3_quota_verification(require_fresh=False)
+    report = stage3_quota_refresh.refresh_runtime_quota()
+    if report.get("status") != "PASS_STAGE3_NONCOMMERCIAL_RUNTIME_REFRESH":
+        # Re-read the persisted report so the typed error includes the exact
+        # live failure category and operands.
+        stage3_quota_verification(require_fresh=True)
+        raise Stage3QuotaGateError(
+            "QUOTA_GATE_UNKNOWN", "Canonical quota refresh returned a non-PASS status", report
+        )
+    verified = stage3_quota_verification(require_fresh=True)
+    state["last_proactive_quota_refresh"] = {
+        "status": report["status"],
+        "checked_at_utc": report["checked_at_utc"],
+        "trigger_age_s": age_s,
+        "threshold_seconds": STAGE3_QUOTA_PROACTIVE_REFRESH_SECONDS,
+        "cloud_monitoring_query_performed": False,
+    }
+    state["stage3_proactive_quota_refresh"] = {
+        "status": "REFRESHED_PASS",
+        "checked_at_utc": checked_now,
+        "evidence_age_s_before_refresh": age_s,
+        "threshold_seconds": STAGE3_QUOTA_PROACTIVE_REFRESH_SECONDS,
+        "seconds_until_due": STAGE3_QUOTA_PROACTIVE_REFRESH_SECONDS,
+        "canonical_live_refresh_performed": True,
+        "refreshed_evidence_checked_at_utc": report["checked_at_utc"],
+    }
+    save(state)
+    return {"status": "REFRESHED", "age_s": age_s, "evidence": verified}
 
 
 def quota_stop_signal(value: object) -> bool:
@@ -1288,7 +1360,10 @@ def initialize() -> None:
 
 def asset_exists(asset_id: str) -> bool:
     try:
-        ee.data.getAsset(asset_id)
+        # This is a read-only collision guard. Use the bounded transport
+        # retry policy so DNS/network loss is classified before any export
+        # submission intent can be created.
+        read_only_retry(ee.data.getAsset, asset_id)
         return True
     except ee.EEException as exc:
         message = str(exc).lower()
@@ -1478,7 +1553,7 @@ def stage3_tranche1_snapshot(state: dict, prospective: int = 0) -> dict:
     historical_terminal = float(full_projection["used_additional_eecu_s"])
     prior_global = STAGE3_TRANCHE1_CHECKPOINT_EECU + other["total_non_historical_evidence_eecu_s"]
     return {
-        "status": "ACTIVE_CANONICAL_STAGE3_TRANCHE2" if remaining else "COMPLETE_AWAITING_APPROVAL",
+        "status": "ACTIVE_CANONICAL_STAGE3_TRANCHE3" if remaining else "COMPLETE_AWAITING_APPROVAL",
         "authorization_sha256": authorization["authorization_sha256"],
         "base_authorization_sha256": authorization["base_authorization_sha256"],
         "resource_recovery_authorization_sha256": authorization["resource_recovery_authorization_sha256"],
@@ -1539,7 +1614,8 @@ def usage_summary(state: dict, include_authorization_snapshots: bool = True) -> 
     ):
         snapshot = stage3_tranche1_snapshot(state)
         result["canonical_stage3_tranche1"] = snapshot  # compatibility alias
-        result["canonical_stage3_tranche2"] = snapshot
+        result["canonical_stage3_tranche2"] = snapshot  # compatibility alias
+        result["canonical_stage3_tranche3"] = snapshot
     return result
 
 
@@ -1969,7 +2045,7 @@ def _merged_interval_seconds(intervals: list[tuple[float, float]]) -> float:
 
 
 def write_stage3_checkpoint_reports(state: dict) -> None:
-    """Emit immutable 10/50/100/200/300 tranche-2 reports without pausing."""
+    """Emit immutable 50/100/200/300/400/500 tranche-3 reports."""
     if not STAGE3_TRANCHE1_AUTHORIZATION.exists():
         return
     authorization = stage3_tranche1_authorization(state)
@@ -1978,7 +2054,7 @@ def write_stage3_checkpoint_reports(state: dict) -> None:
     completed = [task for task in tasks if task["status"] == "QC_COMPLETED"]
     completed_count = len(completed)
     for milestone in STAGE3_TRANCHE1_MILESTONES:
-        path = OUT / f"historical_stage3_tranche2_checkpoint_{milestone:03d}.json"
+        path = OUT / f"historical_stage3_tranche3_checkpoint_{milestone:03d}.json"
         if completed_count < milestone or path.exists():
             continue
         selected = completed[:milestone]
@@ -2046,7 +2122,7 @@ def write_stage3_checkpoint_reports(state: dict) -> None:
             anomaly["raster_vector_area_ratio_max"] = max(ratios)
         snapshot = stage3_tranche1_snapshot(state)
         report = {
-            "status": "AUTOMATIC_CANONICAL_STAGE3_TRANCHE2_CHECKPOINT",
+            "status": "AUTOMATIC_CANONICAL_STAGE3_TRANCHE3_CHECKPOINT",
             "generated_at_utc": now(), "milestone_qc_completed": milestone,
             "observed_tranche_qc_completed_when_written": completed_count,
             "authorization_sha256": authorization["authorization_sha256"],
@@ -2064,7 +2140,7 @@ def write_stage3_checkpoint_reports(state: dict) -> None:
                 "actual_active_throughput_tasks_per_hour": active_rate * 3600 if active_rate else None,
                 "wall_clock_throughput_tasks_per_hour": wall_rate * 3600 if wall_rate else None,
                 "eta_remaining_tranche_hours": (remaining / wall_rate / 3600) if wall_rate else None,
-                "eta_remaining_full_stage3_hours": ((1896 - milestone) / wall_rate / 3600) if wall_rate else None,
+                "eta_remaining_full_stage3_hours": ((1896 - 400 - milestone) / wall_rate / 3600) if wall_rate else None,
             },
             "local_processing": {
                 "download_seconds_sum": sum(float(task.get("local_download_seconds") or 0) for task in selected),
@@ -2073,7 +2149,7 @@ def write_stage3_checkpoint_reports(state: dict) -> None:
             },
             "scientific_anomalies_tracked_not_silently_modified": anomaly,
             "storage": controlled_storage_snapshot(),
-            "execution_continues_if_all_safety_gates_pass": milestone < 100,
+            "execution_continues_if_all_safety_gates_pass": milestone < STAGE3_TRANCHE1_TASKS,
         }
         write_json(path, report)
 
@@ -2236,8 +2312,18 @@ def resource_gate(state: dict, prospective: int = 0, submission_task: dict | Non
             reasons.append("canonical Stage 3 tranche-1 task is no longer eligible for submission")
         try:
             stage3_quota_verification(require_fresh=True)
+        except Stage3QuotaGateError as exc:
+            reasons.append(f"Stage 3 quota gate: {exc.code}: {exc}")
+            details = dict(details)
+            details["stage3_quota_gate"] = {
+                "code": exc.code, "message": str(exc), "operands": exc.operands,
+            }
         except RuntimeError as exc:
             reasons.append(f"Stage 3 quota gate: {exc}")
+            details = dict(details)
+            details["stage3_quota_gate"] = {
+                "code": "QUOTA_GATE_UNKNOWN", "message": str(exc), "operands": {},
+            }
         if stage3["terminal_attempts_missing_eecu"]:
             reasons.append("Stage 3 tranche terminal EECU accounting is missing")
         if stage3["active_authorized_tasks"] + prospective > 2:
@@ -2349,6 +2435,25 @@ def submit_one(state: dict, task: dict, task_list: list[dict] | None = None) -> 
     save(state)
 
 
+def submit_one_or_pause_on_transient(
+    state: dict, task: dict, task_list: list[dict] | None = None
+) -> bool:
+    """Submit once, or checkpoint an exhausted read-only transport outage.
+
+    This helper never retries ``export.start()``. It only turns transient
+    failures from pre-submission read guards into an explicit safe pause.
+    """
+    try:
+        submit_one(state, task, task_list)
+    except Exception as exc:
+        if pause_for_exhausted_transient_read(
+            state, exc, "PRE_SUBMISSION_READ_ONLY_VALIDATION"
+        ):
+            return False
+        raise
+    return True
+
+
 def stage_concurrency(stage: int, state: dict | None = None) -> int:
     if stage == 2 and state is not None and STAGE2_NONCOMMERCIAL_AUTHORIZATION.exists():
         return int(stage2_initial_validation(state)["effective_scheduler_concurrency"])
@@ -2380,22 +2485,43 @@ def execute(requested_stage: int, max_runtime_minutes: int, poll_seconds: int) -
     elif requested_stage == 3:
         stage3_tranche1_authorization(state)
         runtime_recovery = stage3_runtime_recovery_authorization(max_runtime_minutes, state)
-        stage3_quota_verification(require_fresh=True)
+        # Freshness alone is recoverable by the canonical live read-only probe.
+        # All non-fresh operands must already pass before that probe is allowed.
+        stage3_quota_verification(require_fresh=False)
     initialize()
     session_started_epoch = time.time()
     deadline = session_started_epoch + max_runtime_minutes * 60
+    if requested_stage == 3:
+        runtime_session = read_json(STAGE3_RUNTIME_SESSION)
+        if runtime_session.get("authorization_sha256") != EXPECTED_STAGE3_TRANCHE1_AUTHORIZATION:
+            raise RuntimeError("Stage 3 runtime session authorization does not match")
+        fixed_deadline = datetime.fromisoformat(
+            str(runtime_session.get("deadline_utc", "")).replace("Z", "+00:00")
+        ).timestamp()
+        # The PowerShell launcher passes whole minutes. Clamp again to the
+        # immutable first-launch deadline so rounding can never extend it.
+        deadline = min(deadline, fixed_deadline)
     # Recover any remotely accepted operation before the duplicate/collision
     # preflight. This is essential after a lost start() response.
     try:
         reconcile_all(state)
+        if requested_stage == 3:
+            maybe_refresh_stage3_quota_evidence(state)
         preflight(require_no_active=False)
+    except Stage3QuotaGateError as exc:
+        state.update(
+            status="PAUSED_STAGE3_QUOTA_GATE",
+            blocker={"code": exc.code, "message": str(exc), "operands": exc.operands},
+        )
+        save(state)
+        return status_payload(state)
     except Exception as exc:
         if pause_for_exhausted_transient_read(state, exc, "INITIAL_RECONCILIATION_OR_PREFLIGHT"):
             return status_payload(state)
         raise
     if requested_stage == 3:
         state.update(
-            status="CANONICAL_STAGE3_TRANCHE2_RUNNING",
+            status="CANONICAL_STAGE3_TRANCHE3_RUNNING",
             blocker=None,
             current_execution_stage=3,
             active_stage3_authorization_sha256=EXPECTED_STAGE3_TRANCHE1_AUTHORIZATION,
@@ -2407,31 +2533,40 @@ def execute(requested_stage: int, max_runtime_minutes: int, poll_seconds: int) -
                 "runtime_authorization_sha256": (
                     runtime_recovery.get("authorization_sha256") if runtime_recovery else None
                 ),
-                "scope": "CURRENT_CANONICAL_STAGE3_TRANCHE2_ONLY",
+                "scope": "CURRENT_CANONICAL_STAGE3_TRANCHE3_ONLY",
                 "last_heartbeat_utc": now(),
                 "ended_at_utc": None,
                 "exit_reason": None,
             },
         )
-        state["stage_gates"]["3"] = "AUTHORIZED_TRANCHE2_RUNNING"
+        state["stage_gates"]["3"] = "AUTHORIZED_TRANCHE3_RUNNING"
         save(state)
     while time.time() < deadline:
         try:
             task_list = read_only_retry(ee.data.getTaskList)
             reconcile_all(state, task_list)
+            if requested_stage == 3:
+                maybe_refresh_stage3_quota_evidence(state)
+        except Stage3QuotaGateError as exc:
+            state.update(
+                status="PAUSED_STAGE3_QUOTA_GATE",
+                blocker={"code": exc.code, "message": str(exc), "operands": exc.operands},
+            )
+            save(state)
+            return status_payload(state)
         except Exception as exc:
             if pause_for_exhausted_transient_read(state, exc, "POLL_RECONCILIATION"):
                 return status_payload(state)
             raise
         if requested_stage == 3:
             write_stage3_checkpoint_reports(state)
-            state.update(status="CANONICAL_STAGE3_TRANCHE2_RUNNING", blocker=None, current_execution_stage=3)
+            state.update(status="CANONICAL_STAGE3_TRANCHE3_RUNNING", blocker=None, current_execution_stage=3)
             state["runner_session"].update(
                 last_heartbeat_utc=now(),
                 elapsed_seconds=max(0.0, time.time() - session_started_epoch),
                 remaining_seconds=max(0.0, deadline - time.time()),
             )
-            state["stage_gates"]["3"] = "AUTHORIZED_TRANCHE2_RUNNING"
+            state["stage_gates"]["3"] = "AUTHORIZED_TRANCHE3_RUNNING"
             save(state)
         if requested_stage == 2:
             initial_validation = stage2_initial_validation(state, update=True)
@@ -2472,7 +2607,7 @@ def execute(requested_stage: int, max_runtime_minutes: int, poll_seconds: int) -
             if requested_stage == 2 and completed_stage:
                 state["stage_gates"]["3"] = "LOCKED_AWAITING_APPROVAL"
             if requested_stage == 3 and stage3_tranche_completed:
-                state["stage_gates"]["3"] = "TRANCHE2_PASS_AWAITING_APPROVAL"
+                state["stage_gates"]["3"] = "TRANCHE3_PASS_AWAITING_APPROVAL"
             if requested_stage == 1 and completed_stage and stage1_authorization is not None:
                 state["status"] = "BOUNDED_STAGE1_COMPLETE_AWAITING_APPROVAL"
                 state["blocker"] = "Stage 2/3 are not authorized; recompute evidence and await explicit approval"
@@ -2480,8 +2615,8 @@ def execute(requested_stage: int, max_runtime_minutes: int, poll_seconds: int) -
                 state["status"] = "BOUNDED_STAGE2_COMPLETE_AWAITING_APPROVAL"
                 state["blocker"] = "Stage 3 is locked; reconcile and complete the post-Stage-2 audit"
             elif requested_stage == 3 and stage3_tranche_completed:
-                state["status"] = "CANONICAL_STAGE3_TRANCHE2_COMPLETE_AWAITING_APPROVAL"
-                state["blocker"] = "The authorized 300-task tranche is complete; remaining Stage-3 tasks are not authorized"
+                state["status"] = "CANONICAL_STAGE3_TRANCHE3_COMPLETE_AWAITING_APPROVAL"
+                state["blocker"] = "The authorized 500-task tranche is complete; remaining Stage-3 tasks are not authorized"
             else:
                 state["status"] = f"STAGE_{requested_stage}_PASS" if completed_stage else "PARTIAL"
             save(state)
@@ -2515,10 +2650,12 @@ def execute(requested_stage: int, max_runtime_minutes: int, poll_seconds: int) -
             state["latest_resource_projection"] = details
             if not ok:
                 gate_name = resource_pause_state(stage, reasons)
-                state.update(status=gate_name, blocker=reasons)
+                quota_gate = details.get("stage3_quota_gate") if stage == 3 else None
+                state.update(status=gate_name, blocker=quota_gate or reasons)
                 save(state)
                 return status_payload(state)
-            submit_one(state, task, task_list)
+            if not submit_one_or_pause_on_transient(state, task, task_list):
+                return status_payload(state)
             submitted += 1
             if stage == 1:
                 break

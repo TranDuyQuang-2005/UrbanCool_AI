@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-    [ValidateRange(1, 6480)] [int]$MaxRuntimeMinutes = 6480,
+    [ValidateRange(1, 10080)] [int]$MaxRuntimeMinutes = 10080,
     [ValidateRange(10, 300)] [int]$PollSeconds = 20,
     [switch]$MutexProbeOnly,
     [ValidateRange(0, 30)] [int]$MutexProbeHoldSeconds = 0,
@@ -20,18 +20,17 @@ $stage2AuthorizationPath = Join-Path $reportRoot 'historical_full_stage2_authori
 $stage2NoncommercialAuthorizationPath = Join-Path $reportRoot 'historical_stage2_noncommercial_bounded_authorization.json'
 $stage2ResourceRecoveryAuthorizationPath = Join-Path $reportRoot 'historical_stage2_resource_recovery_authorization.json'
 $quotaVerificationPath = Join-Path $reportRoot 'historical_stage2_quota_verification_20261130.json'
-$stage3AuthorizationPath = Join-Path $reportRoot 'historical_stage3_tranche2_authorization.json'
-$stage3Tranche2ResourceRecoveryAuthorizationPath = Join-Path $reportRoot 'historical_stage3_tranche2_resource_recovery_authorization.json'
+$stage3AuthorizationPath = Join-Path $reportRoot 'historical_stage3_tranche3_authorization.json'
 $stage3QuotaVerificationPath = Join-Path $reportRoot 'historical_stage3_quota_verification_20261201.json'
 $stage3QuotaRefreshPath = Join-Path $reportRoot 'historical_stage3_noncommercial_runtime_quota_refresh.json'
 $stage3RuntimeRecoveryAuthorizationPath = Join-Path $reportRoot 'historical_stage3_runtime_limit_recovery_authorization.json'
 $stage3RuntimeRecoverySessionPath = Join-Path $reportRoot 'historical_stage3_runtime_limit_recovery_session.json'
 $stage3ResourceGateRecoveryAuthorizationPath = Join-Path $reportRoot 'historical_stage3_resource_gate_recovery_authorization.json'
 $stage3ResourceGateRecoverySessionPath = Join-Path $reportRoot 'historical_stage3_resource_gate_recovery_session.json'
-$stage3Tranche2SessionPath = Join-Path $reportRoot 'historical_stage3_tranche2_runtime_session.json'
+$stage3Tranche2SessionPath = Join-Path $reportRoot 'historical_stage3_tranche3_runtime_session.json'
 $expectedStage3RuntimeRecoveryAuthorizationHash = 'BF62E9967AE9BE19550EB2C3CB9B944A2D2FA9B42F9C615B54E735555C68690E'
 $expectedStage3ResourceGateRecoveryAuthorizationHash = '38D8F1C2F8BF75351AA727DCAFBDBDA352D1B3018F63E7C603220AB95E24C69F'
-$expectedStage3Tranche2ResourceRecoveryAuthorizationHash = '044B7BAD6EFAEF4C305233AAE5D45BE28AE1FB0843B21ADFB547AA30CDC2E165'
+$expectedStage3Tranche2ResourceRecoveryAuthorizationHash = '0926E21E09B2E6FFE8B42061980A4840F9B4139A70A6E063C2B6423DA45725C5'
 $emergencyPausePath = Join-Path $reportRoot 'HISTORICAL_FULL_EMERGENCY_PAUSE.json'
 $storageStopPath = Join-Path $reportRoot 'HISTORICAL_FULL_STORAGE_STOP.json'
 $statePath = Join-Path $reportRoot 'historical_full_execution_state.json'
@@ -50,9 +49,40 @@ $logPath = $null
 $storageWatcherProcess = $null
 $storageWatcherStdout = $null
 $storageWatcherStderr = $null
+
+function Get-UrbanCoolFileSha256 {
+    param([Parameter(Mandatory=$true)][string]$LiteralPath)
+    $stream = [System.IO.File]::OpenRead($LiteralPath)
+    $sha256 = [System.Security.Cryptography.SHA256]::Create()
+    try {
+        return ([System.BitConverter]::ToString($sha256.ComputeHash($stream))).Replace('-', '').ToUpperInvariant()
+    } finally {
+        $sha256.Dispose()
+        $stream.Dispose()
+    }
+}
+
+function ConvertTo-UrbanCoolUtc {
+    param([Parameter(Mandatory=$true)][object]$Value)
+    if ($Value -is [datetimeoffset]) { return $Value.UtcDateTime }
+    if ($Value -is [datetime]) {
+        if ($Value.Kind -eq [System.DateTimeKind]::Unspecified) {
+            return [datetime]::SpecifyKind($Value, [System.DateTimeKind]::Utc)
+        }
+        return $Value.ToUniversalTime()
+    }
+    $parsed = [datetimeoffset]::MinValue
+    $styles = [System.Globalization.DateTimeStyles]::AssumeUniversal -bor [System.Globalization.DateTimeStyles]::AdjustToUniversal
+    if ([datetimeoffset]::TryParse([string]$Value, [System.Globalization.CultureInfo]::InvariantCulture, $styles, [ref]$parsed)) {
+        return $parsed.UtcDateTime
+    }
+    throw "Invalid UTC timestamp: $Value"
+}
+
 $started = (Get-Date).ToUniversalTime().ToString('o')
-$runtimeDeadline = ([datetime]::Parse($started)).AddMinutes($MaxRuntimeMinutes).ToUniversalTime().ToString('o')
+$runtimeDeadline = (ConvertTo-UrbanCoolUtc $started).AddMinutes($MaxRuntimeMinutes).ToString('o')
 $runtimeSessionPath = $stage3Tranche2SessionPath
+$runtimeFirstStarted = $started
 
 function Get-HistoricalRunnerProcess {
     @(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object {
@@ -99,7 +129,7 @@ try {
             $details = ($liveWatchers | ForEach-Object { "PID=$($_.ProcessId) $($_.CommandLine)" }) -join [Environment]::NewLine
             throw "A historical storage watcher is already active:$([Environment]::NewLine)$details"
         }
-        foreach ($required in @($python,$runner,$runtimeEnvScript,$storageWatcherScript,$manifestPath,$stage2AuthorizationPath,$stage2NoncommercialAuthorizationPath,$stage2ResourceRecoveryAuthorizationPath,$quotaVerificationPath,$stage3AuthorizationPath,$stage3Tranche2ResourceRecoveryAuthorizationPath,$stage3QuotaVerificationPath,$stage3QuotaRefreshPath)) {
+        foreach ($required in @($python,$runner,$runtimeEnvScript,$storageWatcherScript,$manifestPath,$stage2AuthorizationPath,$stage2NoncommercialAuthorizationPath,$stage2ResourceRecoveryAuthorizationPath,$quotaVerificationPath,$stage3AuthorizationPath,$stage3QuotaVerificationPath,$stage3QuotaRefreshPath)) {
             if (-not (Test-Path -LiteralPath $required -PathType Leaf)) { throw "Required file missing: $required" }
         }
         if ($false -and $MaxRuntimeMinutes -gt 720) {
@@ -107,7 +137,7 @@ try {
                 throw "Runtime recovery authorization missing: $stage3RuntimeRecoveryAuthorizationPath"
             }
             if (Test-Path -LiteralPath $stage3RuntimeRecoverySessionPath -PathType Leaf) {
-                $priorRuntimeSessionHash = (Get-FileHash -LiteralPath $stage3RuntimeRecoverySessionPath -Algorithm SHA256).Hash.ToUpperInvariant()
+                $priorRuntimeSessionHash = Get-UrbanCoolFileSha256 -LiteralPath $stage3RuntimeRecoverySessionPath
                 $priorRuntimeSession = Get-Content -LiteralPath $stage3RuntimeRecoverySessionPath -Raw | ConvertFrom-Json
                 if (-not (Test-Path -LiteralPath $stage3ResourceGateRecoveryAuthorizationPath -PathType Leaf)) {
                     throw "The original runtime recovery session is consumed and no resource-gate continuation is authorized."
@@ -115,7 +145,7 @@ try {
                 if (Test-Path -LiteralPath $stage3ResourceGateRecoverySessionPath -PathType Leaf) {
                     throw "The one authorized Stage 3 resource-gate continuation has already been consumed: $stage3ResourceGateRecoverySessionPath"
                 }
-                $continuationHash = (Get-FileHash -LiteralPath $stage3ResourceGateRecoveryAuthorizationPath -Algorithm SHA256).Hash.ToUpperInvariant()
+                $continuationHash = Get-UrbanCoolFileSha256 -LiteralPath $stage3ResourceGateRecoveryAuthorizationPath
                 $continuation = Get-Content -LiteralPath $stage3ResourceGateRecoveryAuthorizationPath -Raw | ConvertFrom-Json
                 if ($continuationHash -ne $expectedStage3ResourceGateRecoveryAuthorizationHash -or
                     $continuation.status -ne 'APPROVED_STAGE3_TRANCHE1_RESOURCE_GATE_RECOVERY' -or
@@ -137,7 +167,7 @@ try {
                     [int]$continuation.remaining_stage3_tasks_authorized -ne 0) {
                     throw 'Stage 3 resource-gate continuation authorization contract failed.'
                 }
-                $preservedDeadline = ([datetime]::Parse([string]$continuation.preserve_original_runtime_deadline_utc)).ToUniversalTime()
+                $preservedDeadline = ConvertTo-UrbanCoolUtc $continuation.preserve_original_runtime_deadline_utc
                 $remainingMinutes = [Math]::Floor(($preservedDeadline - (Get-Date).ToUniversalTime()).TotalMinutes)
                 if ($remainingMinutes -lt 1) { throw 'The previously authorized Stage 3 runtime deadline has expired.' }
                 $MaxRuntimeMinutes = [Math]::Min([int]$MaxRuntimeMinutes, [int]$remainingMinutes)
@@ -152,7 +182,7 @@ try {
                     abandoned_mutex_recovered=$abandonedRecovered; invocation=$MyInvocation.Line
                 } | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath $ownerPath -Encoding UTF8
             }
-            $runtimeRecoveryHash = (Get-FileHash -LiteralPath $stage3RuntimeRecoveryAuthorizationPath -Algorithm SHA256).Hash.ToUpperInvariant()
+            $runtimeRecoveryHash = Get-UrbanCoolFileSha256 -LiteralPath $stage3RuntimeRecoveryAuthorizationPath
             $runtimeRecovery = Get-Content -LiteralPath $stage3RuntimeRecoveryAuthorizationPath -Raw | ConvertFrom-Json
             if ($runtimeRecoveryHash -ne $expectedStage3RuntimeRecoveryAuthorizationHash -or
                 $runtimeRecovery.status -ne 'APPROVED_STAGE3_TRANCHE1_RUNTIME_LIMIT_RECOVERY' -or
@@ -200,7 +230,7 @@ try {
             [bool]$stage2.stage3_submission_authorized -ne $false) {
             throw 'Conditional Stage 2 authorization contract failed.'
         }
-        $noncommercialAuthorizationHash = (Get-FileHash -LiteralPath $stage2NoncommercialAuthorizationPath -Algorithm SHA256).Hash.ToUpperInvariant()
+        $noncommercialAuthorizationHash = Get-UrbanCoolFileSha256 -LiteralPath $stage2NoncommercialAuthorizationPath
         $noncommercial = Get-Content -LiteralPath $stage2NoncommercialAuthorizationPath -Raw | ConvertFrom-Json
         $initialExpected = @($stage2.authorized_task_keys | Select-Object -First 2)
         $initialActual = @($noncommercial.initial_validation_task_keys)
@@ -222,7 +252,7 @@ try {
             [bool]$noncommercial.stage3_submission_authorized -ne $false) {
             throw 'Noncommercial bounded Stage 2 authorization contract failed.'
         }
-        $resourceRecoveryAuthorizationHash = (Get-FileHash -LiteralPath $stage2ResourceRecoveryAuthorizationPath -Algorithm SHA256).Hash.ToUpperInvariant()
+        $resourceRecoveryAuthorizationHash = Get-UrbanCoolFileSha256 -LiteralPath $stage2ResourceRecoveryAuthorizationPath
         $resourceRecovery = Get-Content -LiteralPath $stage2ResourceRecoveryAuthorizationPath -Raw | ConvertFrom-Json
         if ($resourceRecoveryAuthorizationHash -ne '78F048F83C675F598D8BD2F1405045CDA790D0D8AD743A1639A39CF2AEDE6D6C' -or
             $resourceRecovery.status -ne 'APPROVED_STAGE2_RESOURCE_RECOVERY' -or
@@ -248,81 +278,73 @@ try {
             [bool]$resourceRecovery.stage3_submission_authorized -ne $false) {
             throw 'Stage 2 resource recovery authorization contract failed.'
         }
-        $stage3AuthorizationHash = (Get-FileHash -LiteralPath $stage3AuthorizationPath -Algorithm SHA256).Hash.ToUpperInvariant()
+        $stage3AuthorizationHash = Get-UrbanCoolFileSha256 -LiteralPath $stage3AuthorizationPath
         $stage3Authorization = Get-Content -LiteralPath $stage3AuthorizationPath -Raw | ConvertFrom-Json
-        if ($stage3AuthorizationHash -ne '72F6361BB4695D0FD7BBCD6EAF1F787CB2A9483560B5B1FA562E62598FFE4E87' -or
-            $stage3Authorization.status -ne 'APPROVED_CANONICAL_STAGE3_TRANCHE2' -or
+        if ($stage3AuthorizationHash -ne $expectedStage3Tranche2ResourceRecoveryAuthorizationHash -or
+            $stage3Authorization.status -ne 'APPROVED_CANONICAL_STAGE3_TRANCHE3' -or
+            $stage3Authorization.scope -ne 'CURRENT_CANONICAL_STAGE3_TRANCHE3_ONLY' -or
             $stage3Authorization.execution_architecture -ne 'CANONICAL_ONE_LOGICAL_TASK_PER_PHYSICAL_EXPORT' -or
             [bool]$stage3Authorization.grouped_export_production_forbidden -ne $true -or
-            $stage3Authorization.authorized_task_keys.Count -ne 300 -or
-            @($stage3Authorization.authorized_batch_indices).Count -ne 3 -or
-            [int]$stage3Authorization.authorized_batch_indices[0] -ne 4 -or
-            [int]$stage3Authorization.authorized_batch_indices[1] -ne 5 -or
-            [int]$stage3Authorization.authorized_batch_indices[2] -ne 6 -or
+            $stage3Authorization.authorized_task_keys.Count -ne 500 -or
+            @($stage3Authorization.authorized_batch_indices).Count -ne 5 -or
+            [int]$stage3Authorization.authorized_batch_indices[0] -ne 7 -or
+            [int]$stage3Authorization.authorized_batch_indices[1] -ne 8 -or
+            [int]$stage3Authorization.authorized_batch_indices[2] -ne 9 -or
+            [int]$stage3Authorization.authorized_batch_indices[3] -ne 10 -or
+            [int]$stage3Authorization.authorized_batch_indices[4] -ne 11 -or
             [int]$stage3Authorization.remote_concurrency_ceiling -ne 2 -or
             [int]$stage3Authorization.maximum_attempts_per_task -ne 1 -or
             [bool]$stage3Authorization.automatic_export_retry -ne $false -or
-            [double]$stage3Authorization.per_attempt_planning_ceiling_eecu_s -ne 10.0 -or
-            [double]$stage3Authorization.incremental_stage3_tranche_budget_eecu_s -ne 2100.0 -or
-            [double]$stage3Authorization.stage3_tranche_historical_cumulative_ceiling_eecu_s -ne 2385.9745201468468 -or
-            [double]$stage3Authorization.effective_internal_total_budget_eecu_s -ne 15000.0 -or
-            [int]$stage3Authorization.stop_at_historical_qc_completed -ne 508 -or
-            [int]$stage3Authorization.maximum_runtime_minutes -ne 6480 -or
+            [bool]$stage3Authorization.resubmission_forbidden -ne $true -or
+            [double]$stage3Authorization.per_attempt_planning_reserve_eecu_s -ne 15.0 -or
+            [bool]$stage3Authorization.planning_reserve_is_hard_attempt_limit -ne $false -or
+            [double]$stage3Authorization.incremental_stage3_tranche_budget_eecu_s -ne 6000.0 -or
+            [Math]::Abs([double]$stage3Authorization.stage3_tranche_historical_cumulative_ceiling_eecu_s - 6719.534594461322) -gt 1e-9 -or
+            [double]$stage3Authorization.effective_internal_total_budget_eecu_s -ne 22000.0 -or
+            [int]$stage3Authorization.stop_at_tranche_qc_completed -ne 500 -or
+            [int]$stage3Authorization.stop_at_historical_qc_completed -ne 1008 -or
+            [int]$stage3Authorization.maximum_runtime_minutes -ne 10080 -or
             [int]$MaxRuntimeMinutes -gt [int]$stage3Authorization.maximum_runtime_minutes -or
+            $stage3Authorization.runtime_deadline_policy -ne 'FIRST_TRANCHE3_LAUNCH_PLUS_168_HOURS_NO_RESET_ON_RESUME' -or
             [bool]$stage3Authorization.runtime_safety_gate_disabled -ne $false -or
             [bool]$stage3Authorization.automatic_next_tranche_transition -ne $false -or
             [int]$stage3Authorization.remaining_stage3_tasks_authorized -ne 0) {
-            throw 'Canonical Stage 3 tranche-2 authorization contract failed.'
+            throw 'Canonical Stage 3 tranche-3 authorization contract failed.'
         }
-        $stage3Tranche2RecoveryHash = (Get-FileHash -LiteralPath $stage3Tranche2ResourceRecoveryAuthorizationPath -Algorithm SHA256).Hash.ToUpperInvariant()
-        $stage3Tranche2Recovery = Get-Content -LiteralPath $stage3Tranche2ResourceRecoveryAuthorizationPath -Raw | ConvertFrom-Json
-        if ($stage3Tranche2RecoveryHash -ne $expectedStage3Tranche2ResourceRecoveryAuthorizationHash -or
-            $stage3Tranche2Recovery.status -ne 'APPROVED_STAGE3_TRANCHE2_RESOURCE_ENVELOPE_RECOVERY' -or
-            $stage3Tranche2Recovery.scope -ne 'CURRENT_CANONICAL_STAGE3_TRANCHE2_ONLY' -or
-            $stage3Tranche2Recovery.base_stage3_tranche2_authorization_sha256 -ne $stage3AuthorizationHash -or
-            $stage3Tranche2Recovery.authorized_task_keys_sha256 -ne $stage3Authorization.authorized_task_keys_sha256 -or
-            [int]$stage3Tranche2Recovery.authorized_task_count -ne 300 -or
-            [int]$stage3Tranche2Recovery.checkpoint_tranche_qc_completed -ne 30 -or
-            [Math]::Abs([double]$stage3Tranche2Recovery.checkpoint_tranche_terminal_eecu_s - 52.53016009926796) -gt 1e-9 -or
-            [double]$stage3Tranche2Recovery.effective_internal_total_budget_eecu_s -ne 22000.0 -or
-            [double]$stage3Tranche2Recovery.effective_incremental_stage3_tranche_budget_eecu_s -ne 3500.0 -or
-            [Math]::Abs([double]$stage3Tranche2Recovery.effective_stage3_tranche_historical_cumulative_ceiling_eecu_s - 3785.9745201468468) -gt 1e-9 -or
-            [double]$stage3Tranche2Recovery.effective_per_attempt_planning_reserve_eecu_s -ne 15.0 -or
-            [bool]$stage3Tranche2Recovery.planning_reserve_is_hard_attempt_limit -ne $false -or
-            [bool]$stage3Tranche2Recovery.actual_terminal_eecu_remains_fully_accounted -ne $true -or
-            [bool]$stage3Tranche2Recovery.conservative_projection_formula_unchanged -ne $true -or
-            [int]$stage3Tranche2Recovery.remote_concurrency_ceiling -ne 2 -or
-            [int]$stage3Tranche2Recovery.maximum_attempts_per_task -ne 1 -or
-            [bool]$stage3Tranche2Recovery.automatic_export_retry -ne $false -or
-            [int]$stage3Tranche2Recovery.stop_at_tranche_qc_completed -ne 300 -or
-            [int]$stage3Tranche2Recovery.stop_at_historical_qc_completed -ne 508 -or
-            [bool]$stage3Tranche2Recovery.automatic_next_tranche_transition -ne $false -or
-            [int]$stage3Tranche2Recovery.remaining_stage3_tasks_authorized -ne 0 -or
-            [bool]$stage3Tranche2Recovery.billing_must_remain_disabled -ne $true -or
-            [bool]$stage3Tranche2Recovery.runtime_safety_gate_disabled -ne $false) {
-            throw 'Stage 3 tranche-2 resource recovery overlay contract failed.'
+        if (Test-Path -LiteralPath $runtimeSessionPath -PathType Leaf) {
+            $priorTranche3Session = Get-Content -LiteralPath $runtimeSessionPath -Raw | ConvertFrom-Json
+            if ($priorTranche3Session.authorization_sha256 -ne $stage3AuthorizationHash -or
+                $priorTranche3Session.deadline_utc -eq $null -or
+                $priorTranche3Session.first_started_at_utc -eq $null) {
+                throw 'Existing tranche-3 runtime session does not match the pinned authorization.'
+            }
+            $runtimeFirstStarted = (ConvertTo-UrbanCoolUtc $priorTranche3Session.first_started_at_utc).ToString('o')
+            $preservedDeadline = ConvertTo-UrbanCoolUtc $priorTranche3Session.deadline_utc
+        } else {
+            $runtimeFirstStarted = $started
+            $preservedDeadline = (ConvertTo-UrbanCoolUtc $runtimeFirstStarted).AddMinutes(10080)
         }
-        $preservedDeadline = ([datetime]::Parse([string]$stage3Tranche2Recovery.preserve_original_runtime_deadline_utc)).ToUniversalTime()
         $remainingMinutes = [Math]::Floor(($preservedDeadline - (Get-Date).ToUniversalTime()).TotalMinutes)
-        if ($remainingMinutes -lt 1) { throw 'The approved Stage 3 tranche-2 runtime deadline has expired.' }
+        if ($remainingMinutes -lt 1) { throw 'The approved Stage 3 tranche-3 runtime deadline has expired.' }
         $MaxRuntimeMinutes = [Math]::Min([int]$MaxRuntimeMinutes, [int]$remainingMinutes)
         $runtimeDeadline = $preservedDeadline.ToString('o')
-        $env:URBANCOOL_STAGE3_TRANCHE2_RESOURCE_RECOVERY_AUTHORIZATION_SHA256 = $stage3Tranche2RecoveryHash
+        $stage3Tranche2RecoveryHash = $stage3AuthorizationHash
+        $env:URBANCOOL_STAGE3_TRANCHE3_AUTHORIZATION_SHA256 = $stage3AuthorizationHash
         [ordered]@{
             mutex_name=$mutexName; token=$token; wrapper_pid=$PID
             acquired_at_utc=(Get-Date).ToUniversalTime().ToString('o')
-            runtime_started_at_utc=$started; runtime_deadline_utc=$runtimeDeadline
+            runtime_started_at_utc=$started; runtime_first_started_at_utc=$runtimeFirstStarted; runtime_deadline_utc=$runtimeDeadline
             max_runtime_minutes=$MaxRuntimeMinutes; poll_seconds=$PollSeconds
             abandoned_mutex_recovered=$abandonedRecovered; invocation=$MyInvocation.Line
-            stage3_tranche2_resource_recovery_authorization_sha256=$stage3Tranche2RecoveryHash
+            stage3_tranche3_authorization_sha256=$stage3AuthorizationHash
         } | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath $ownerPath -Encoding UTF8
         $quota = Get-Content -LiteralPath $stage3QuotaVerificationPath -Raw | ConvertFrom-Json
         $quotaRefresh = Get-Content -LiteralPath $stage3QuotaRefreshPath -Raw | ConvertFrom-Json
-        $quotaRefreshAgeSeconds = ((Get-Date).ToUniversalTime() - ([datetime]::Parse([string]$quotaRefresh.checked_at_utc)).ToUniversalTime()).TotalSeconds
+        $quotaRefreshAgeSeconds = ((Get-Date).ToUniversalTime() - (ConvertTo-UrbanCoolUtc $quotaRefresh.checked_at_utc)).TotalSeconds
         if ($quotaRefresh.status -ne 'PASS_STAGE3_NONCOMMERCIAL_RUNTIME_REFRESH' -or
             $quotaRefresh.project -ne 'urbancool-ai-huit-2026' -or
-            $quotaRefresh.authorization_scope -ne 'STAGE3_TRANCHE2' -or
-            $quotaRefresh.stage3_authorization_sha256 -ne '72F6361BB4695D0FD7BBCD6EAF1F787CB2A9483560B5B1FA562E62598FFE4E87' -or
+            $quotaRefresh.authorization_scope -ne 'STAGE3_TRANCHE3' -or
+            $quotaRefresh.stage3_authorization_sha256 -ne $stage3AuthorizationHash -or
             $quotaRefresh.base_quota_evidence_sha256 -ne '001D6987C78F121CA965F5E9173C618F079666AD5EF7F3D059EF42A6CD79D56D' -or
             $quotaRefresh.registration_state -ne 'REGISTERED_NOT_COMMERCIALLY' -or
             [double]$quotaRefresh.effective_monthly_quota_eecu_s -ne 540000.0 -or
@@ -354,7 +376,7 @@ try {
             [bool]$bounded.daily_cap_allows_bounded_stage2 -eq $true -and
             [bool]$bounded.quota_exhaustion_evidence_detected -eq $false -and
             [int]$bounded.documented_scheduling_reference -eq 2 -and
-            $quota.authorization_scope -eq 'STAGE3_TRANCHE1' -and [double]$stage3Authorization.incremental_stage3_tranche_budget_eecu_s -eq 2100.0)
+            $quota.authorization_scope -eq 'STAGE3_TRANCHE1' -and [double]$stage3Authorization.incremental_stage3_tranche_budget_eecu_s -eq 6000.0)
         if (-not ($strictQuotaPass -or $communityBoundedPass)) {
             throw "Stage 3 quota contract is neither strict PASS nor authorized noncommercial-monitoring-unavailable. No Earth Engine task may be submitted. Evidence: $stage3QuotaVerificationPath"
         }
@@ -369,13 +391,13 @@ try {
         if ($MaxRuntimeMinutes -gt 720) {
             [ordered]@{
                 status='STARTED'; token=$token; wrapper_pid=$PID
-                started_at_utc=$started; deadline_utc=$runtimeDeadline
+                started_at_utc=$started; first_started_at_utc=$runtimeFirstStarted; deadline_utc=$runtimeDeadline
                 max_runtime_minutes=$MaxRuntimeMinutes
                 authorization_sha256=$env:URBANCOOL_RUNTIME_RECOVERY_AUTHORIZATION_SHA256
                 base_stage3_authorization_sha256=$stage3AuthorizationHash
-                tranche_scope=300; next_tranche_locked=$true
+                tranche_scope=500; next_tranche_locked=$true
                 continuation_authorization_sha256=$null
-                resource_recovery_authorization_sha256=$stage3Tranche2RecoveryHash
+                resource_recovery_authorization_sha256=$stage3AuthorizationHash
             } | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath $runtimeSessionPath -Encoding UTF8
         }
         $storageWatcherProcess = Start-Process -FilePath 'powershell.exe' -ArgumentList @(
@@ -386,8 +408,8 @@ try {
         try {
             while ($true) {
                 $state = if (Test-Path -LiteralPath $statePath) { Get-Content -LiteralPath $statePath -Raw | ConvertFrom-Json } else { $null }
-                if ($state -and ($state.status -eq 'CANONICAL_STAGE3_TRANCHE2_COMPLETE_AWAITING_APPROVAL' -or $state.stage_gates.'3' -eq 'TRANCHE2_PASS_AWAITING_APPROVAL')) {
-                    $exitCode = 0; $reason = 'CANONICAL_STAGE3_TRANCHE2_COMPLETE_AWAITING_APPROVAL'
+                if ($state -and ($state.status -eq 'CANONICAL_STAGE3_TRANCHE3_COMPLETE_AWAITING_APPROVAL' -or $state.stage_gates.'3' -eq 'TRANCHE3_PASS_AWAITING_APPROVAL')) {
+                    $exitCode = 0; $reason = 'CANONICAL_STAGE3_TRANCHE3_COMPLETE_AWAITING_APPROVAL'
                     break
                 }
                 $action = 'run-stage3'
@@ -400,8 +422,8 @@ try {
                 } finally { $ErrorActionPreference = $savedPreference }
                 if ($nativeExit -ne 0) { $exitCode = $nativeExit; $reason = "NATIVE_PROCESS_FAILURE_$action"; break }
                 $state = Get-Content -LiteralPath $statePath -Raw | ConvertFrom-Json
-                if ($state.status -eq 'CANONICAL_STAGE3_TRANCHE2_COMPLETE_AWAITING_APPROVAL' -or $state.stage_gates.'3' -eq 'TRANCHE2_PASS_AWAITING_APPROVAL') {
-                    $exitCode = 0; $reason = 'CANONICAL_STAGE3_TRANCHE2_COMPLETE_AWAITING_APPROVAL'
+                if ($state.status -eq 'CANONICAL_STAGE3_TRANCHE3_COMPLETE_AWAITING_APPROVAL' -or $state.stage_gates.'3' -eq 'TRANCHE3_PASS_AWAITING_APPROVAL') {
+                    $exitCode = 0; $reason = 'CANONICAL_STAGE3_TRANCHE3_COMPLETE_AWAITING_APPROVAL'
                     break
                 }
                 $exitCode = 0; $reason = [string]$state.status; break
