@@ -85,7 +85,7 @@ Quy tắc `qa_5` sử dụng các cờ chất lượng pixel, bão hòa bức x�
 
 | Bài toán | Đầu vào → Đầu ra | Trạng thái |
 | --- | --- | --- |
-| Model A – Ước lượng cùng kỳ | Đặc trưng môi trường cùng tháng → LST tháng đó | Đã thực nghiệm; chưa vận hành |
+| Model A – Ước lượng cùng kỳ | Đặc trưng môi trường cùng tháng → LST tháng đó | Đã thực nghiệm |
 | Model B – Dự báo tháng tiếp theo | Thông tin sẵn có đến cuối tháng t → LST tháng t+1 | Chưa kiểm định dự báo đầy đủ |
 
 Thực nghiệm sử dụng phân chia theo thời gian, kiểm soát rò rỉ dữ liệu và đối chứng với mô hình cơ sở. Model B yêu cầu bằng chứng về thời điểm đặc trưng thực sự sẵn có; không được sử dụng thông tin chỉ xuất hiện sau thời điểm dự báo.
